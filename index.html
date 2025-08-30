@@ -1,11 +1,18 @@
 <!DOCTYPE html>
-<html>
   <head>
     <meta charset="UTF-8" />
     <title>Hello Electron</title>
   </head>
-  <body>
-    <h1>It works.</h1>
-    <p>You just made an Electron app. Congratulations on reinventing a web browser.</p>
+    <input type="text" id="topic" placeholder="write a topic that u wanna learn abt"></input>
+    <input type="checkbox" id="local-mode" checked> Local Mode </input>
   </body>
+
+  <script>
+    const checkbox = document.getElementById("local-mode");
+    checkbox.addEventListener('change', async () => {
+      const checked = checkbox.checked;
+      const test = await window.electronAPI.changeState(checked);
+      console.log(`Changed State: ${test}`)
+    })
+  </script>
 </html>
