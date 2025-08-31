@@ -3,8 +3,13 @@
     <meta charset="UTF-8" />
     <title>Hello Electron</title>
   </head>
-    <input type="text" id="topic" placeholder="write a topic that u wanna learn abt"></input>
+    <input type="text" id="inputField" placeholder="write a topic that u wanna learn abt"></input>
+    <button id="submitText">Submit</button>
     <input type="checkbox" id="local-mode" checked> Local Mode </input>
+    <button id="testgemini">Tell Me a Joke</button>
+    <p id="testGeminiArea">Text: None</p>
+    <p id="geminiResponseArea">Response: None</p>
+
   </body>
 
   <script>
@@ -13,6 +18,20 @@
       const checked = checkbox.checked;
       const test = await window.electronAPI.changeState(checked);
       console.log(`Changed State: ${test}`)
+    })
+
+    const testgemini = document.getElementById('testgemini');
+    testgemini.addEventListener('click', async () => {
+      await new Promise(r => setTimeout(r, 200));
+      var joke = await window.electronAPI.testGemini();
+      document.getElementById('testGeminiArea').innerHTML = `Text: ${joke}`;
+    })
+
+    const submitText = document.getElementById("submitText");
+    submitText.addEventListener("click", async () => {
+      await new Promise(r => setTimeout(r, 200));
+      var response = await window.electronAPI.testGeminiResponse(document.getElementById('inputField').value);
+      document.getElementById("geminiResponseArea").innerHTML = `Response: ${response}`;
     })
   </script>
 </html>
