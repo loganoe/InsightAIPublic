@@ -1,5 +1,6 @@
 const { app, BrowserWindow, ipcMain} = require("electron");
-const { GoogleGenAI } = require('@google/genai');
+const { GoogleGenAI, Modality} = require('@google/genai');
+const fs = require('node:fs')
 
 function createWindow() {
   const path = require('path');
@@ -94,4 +95,34 @@ async function testGemini(prompt="tell me a joke"){
     throw error;
   }
 
+}
+
+ipcMain.handle('testTTI', (event, text) => {
+  createImage(text);
+})
+
+async function createImage(text) {
+  const ai = new GoogleGenAI({ apiKey: "AIzaSyBvoX_BBVn3BR1iLDLVxp4Sxzx_tFVMk7Q" });
+
+  const response = await ai.models.generateContent({
+    model: "gemini-2.0-flash-preview-image-generation",
+    contents: text,
+    config: {
+      responseModalities: [Modality.TEXT, Modality.IMAGE],
+      imageQuality: "high",
+      resolution: "1024x1024",
+      steps: 50,
+      temperature: 2
+    },
+  });
+  for (const part of response.candidates[0].content.parts) {
+    if (part.text) {
+      console.log(part.text);
+    } else if (part.inlineData) {
+      const imageData = part.inlineData.data;
+      const buffer = Buffer.from(imageData, "base64");
+      fs.writeFileSync("Image1.png", buffer);
+      console.log("Image saved as gemini-native-image.png");
+    }
+  }
 }
