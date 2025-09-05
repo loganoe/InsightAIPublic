@@ -15,9 +15,14 @@
     <input type="checkbox" id="local-mode" checked> Local Mode </input>
     <button id="testgemini">Tell Me a Joke</button>
     <p id="testGeminiArea">Text: None</p>
+
+    <p id="geminiResponseArea">Response: None</p>
+    <input type="text" id="testTTI">Test Text to Image</input>
+    <button id="submitTTI">Submit TTI</button>
     <div id="geminiStuff">
 
     </div>
+
 
   </body>
 
@@ -49,6 +54,12 @@
         document.getElementById("geminiStuff").appendChild(p);
       }
 
+    })
+
+    const textTTIButton = document.getElementById('submitTTI');
+    textTTIButton.addEventListener("click", async () => {
+      await new Promise(r => setTimeout(r, 200));
+      await window.electronAPI.testTextToImage(document.getElementById("testTTI").value);
     })
   </script>
 </html>

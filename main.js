@@ -1,6 +1,12 @@
 const { app, BrowserWindow, ipcMain} = require("electron");
+
+const { GoogleGenAI, Modality} = require('@google/genai');
+const fs = require('node:fs')
+
+
 const { GoogleGenAI } = require('@google/genai');
 var courseprompt = "Take this topic and make around 10 detailed mini lessons on the topic. Output an array (in JSON format) of objects with the keys title and description. The title should be a short title for the lesson and the description should be a detailed description of what will be covered in the lesson. The topic is: ";
+
 function createWindow() {
   const path = require('path');
   const win = new BrowserWindow({
@@ -98,6 +104,37 @@ async function testGemini(prompt="tell me a joke"){
   }
 
 }
+
+
+ipcMain.handle('testTTI', (event, text) => {
+  createImage(text);
+})
+
+async function createImage(text) {
+  const ai = new GoogleGenAI({ apiKey: "AIzaSyBvoX_BBVn3BR1iLDLVxp4Sxzx_tFVMk7Q" });
+
+  const response = await ai.models.generateContent({
+    model: "gemini-2.0-flash-preview-image-generation",
+    contents: text,
+    config: {
+      responseModalities: [Modality.TEXT, Modality.IMAGE],
+      imageQuality: "high",
+      resolution: "1024x1024",
+      steps: 50,
+      temperature: 2
+    },
+  });
+  for (const part of response.candidates[0].content.parts) {
+    if (part.text) {
+      console.log(part.text);
+    } else if (part.inlineData) {
+      const imageData = part.inlineData.data;
+      const buffer = Buffer.from(imageData, "base64");
+      fs.writeFileSync("Image1.png", buffer);
+      console.log("Image saved as gemini-native-image.png");
+    }
+  }
+
 function stripJsonCodeBlock(str) {
   const match = str.match(/\{[\s\S]*\}/);
   return match ? match[0].trim() : '';
