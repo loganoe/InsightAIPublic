@@ -1,6 +1,11 @@
 const { app, BrowserWindow, ipcMain} = require("electron");
+
 const { GoogleGenAI, Modality} = require('@google/genai');
 const fs = require('node:fs')
+
+
+const { GoogleGenAI } = require('@google/genai');
+var courseprompt = "Take this topic and make around 10 detailed mini lessons on the topic. Output an array (in JSON format) of objects with the keys title and description. The title should be a short title for the lesson and the description should be a detailed description of what will be covered in the lesson. The topic is: ";
 
 function createWindow() {
   const path = require('path');
@@ -60,7 +65,7 @@ async function testGemini(prompt="tell me a joke"){
       tools,
       systemInstruction: [
         {
-          text: prompt
+          text: courseprompt + prompt
         }
       ]
     };
@@ -71,7 +76,7 @@ async function testGemini(prompt="tell me a joke"){
         role: 'user',
         parts: [
           {
-            text: prompt
+            text: courseprompt + prompt
           }
         ]
       }
@@ -87,7 +92,10 @@ async function testGemini(prompt="tell me a joke"){
       console.log(chunk.text);
       stuff += chunk.text;
     }
-
+    stuff = stripJsonCodeBlock(stuff);
+    stuff = extractJsonObjects(stuff);
+    console.log(stuff);
+    console.log(typeof stuff);
     return stuff;
 
   } catch (error) {
@@ -96,6 +104,7 @@ async function testGemini(prompt="tell me a joke"){
   }
 
 }
+
 
 ipcMain.handle('testTTI', (event, text) => {
   createImage(text);
@@ -125,4 +134,31 @@ async function createImage(text) {
       console.log("Image saved as gemini-native-image.png");
     }
   }
+
+function stripJsonCodeBlock(str) {
+  const match = str.match(/\{[\s\S]*\}/);
+  return match ? match[0].trim() : '';
+}
+
+function parseMaybeJSON(value) {
+  if (typeof value === "string") {
+    try {
+      return JSON.parse(value);
+    } catch {
+      return value;
+    }
+  }
+  return value;
+}
+
+function extractJsonObjects(str) {
+  const matches = str.match(/\{[\s\S]*?\}/g);
+  if (!matches) return [];
+  return matches.map(objStr => {
+    try {
+      return JSON.parse(objStr);
+    } catch {
+      return null;
+    }
+  }).filter(Boolean);
 }

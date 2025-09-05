@@ -4,13 +4,26 @@
     <title>Hello Electron</title>
   </head>
     <input type="text" id="inputField" placeholder="write a topic that u wanna learn abt"></input>
+    
+<select name="cars" id="cars">
+  <option value="Easy">Easy</option>
+  <option value="Medium">Saab</option>
+  <option value="mercedes">Mercedes</option>
+</select>
     <button id="submitText">Submit</button>
+    
     <input type="checkbox" id="local-mode" checked> Local Mode </input>
     <button id="testgemini">Tell Me a Joke</button>
     <p id="testGeminiArea">Text: None</p>
+
     <p id="geminiResponseArea">Response: None</p>
     <input type="text" id="testTTI">Test Text to Image</input>
     <button id="submitTTI">Submit TTI</button>
+    <div id="geminiStuff">
+
+    </div>
+
+
   </body>
 
   <script>
@@ -27,12 +40,20 @@
       var joke = await window.electronAPI.testGemini();
       document.getElementById('testGeminiArea').innerHTML = `Text: ${joke}`;
     })
-
+  
     const submitText = document.getElementById("submitText");
     submitText.addEventListener("click", async () => {
       await new Promise(r => setTimeout(r, 200));
       var response = await window.electronAPI.testGeminiResponse(document.getElementById('inputField').value);
-      document.getElementById("geminiResponseArea").innerHTML = `Response: ${response}`;
+      for (let i = 0; i < response.length; i++) {
+        var h1 = document.createElement("h1");
+        h1.innerText = response[i].title; 
+        var p = document.createElement("p");
+        p.innerText = response[i].description;
+        document.getElementById("geminiStuff").appendChild(h1);
+        document.getElementById("geminiStuff").appendChild(p);
+      }
+
     })
 
     const textTTIButton = document.getElementById('submitTTI');
