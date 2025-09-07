@@ -23,10 +23,21 @@
 
     </div>
 
-
+    <div id="lessonContainer">
+    <h2 id="lessonTitle"></h2>
+    <p id="lessonDescription"></p>
+    <p id="lessonExamples"></p>
+    <p id="lessonProblems"></p>
+    <p id="lessonSolutions" style="display:none"></p>
+    </div>
+    <button id="nextLessonBtn">Next Lesson</button>
+    <button id="lastLessonBtn">Last Lesson</button>
   </body>
 
   <script>
+    var lessons = []
+
+    //Checkbox
     const checkbox = document.getElementById("local-mode");
     checkbox.addEventListener('change', async () => {
       const checked = checkbox.checked;
@@ -34,32 +45,75 @@
       console.log(`Changed State: ${test}`)
     })
 
+    //Test Gemini Integration
     const testgemini = document.getElementById('testgemini');
     testgemini.addEventListener('click', async () => {
       await new Promise(r => setTimeout(r, 200));
       var joke = await window.electronAPI.testGemini();
       document.getElementById('testGeminiArea').innerHTML = `Text: ${joke}`;
     })
-  
+    
+    //Get Text From Gemini Integration
     const submitText = document.getElementById("submitText");
     submitText.addEventListener("click", async () => {
       await new Promise(r => setTimeout(r, 200));
       var response = await window.electronAPI.testGeminiResponse(document.getElementById('inputField').value);
-      for (let i = 0; i < response.length; i++) {
-        var h1 = document.createElement("h1");
-        h1.innerText = response[i].title; 
-        var p = document.createElement("p");
-        p.innerText = response[i].description;
-        document.getElementById("geminiStuff").appendChild(h1);
-        document.getElementById("geminiStuff").appendChild(p);
-      }
 
+      for (let i = 0; i < response.length; i++){
+        lessons.push({
+          title: response[i].title,
+          description: response[i].description,
+          examples: response[i].examples,
+          problems: response[i].problems,
+          solutions: response[i].solutions
+        });
+      }
+      showLesson(lessonIndex);
+
+      console.log(lessons);
+      // for (let i = 0; i < response.length; i++) {
+      //   var h1 = document.createElement("h1");
+      //   h1.innerText = response[i].title; 
+      //   var p = document.createElement("p");
+      //   p.innerText = response[i].description;
+      //   document.getElementById("geminiStuff").appendChild(h1);
+      //   document.getElementById("geminiStuff").appendChild(p);
+      // }
+      // console.log(response);
     })
 
+    //This should work but it doesnt, tries to use google api integration for imagen
     const textTTIButton = document.getElementById('submitTTI');
     textTTIButton.addEventListener("click", async () => {
       await new Promise(r => setTimeout(r, 200));
       await window.electronAPI.testTextToImage(document.getElementById("testTTI").value);
     })
+
+    var lessonIndex = 0;
+
+    function showLesson(index){
+        document.getElementById("lessonTitle").textContent = lessons[index].title || "Course Description";
+        document.getElementById("lessonDescription").textContent = lessons[index].description;
+        document.getElementById("lessonExamples").textContent = lessons[index].examples || None;
+        document.getElementById("lessonProblems").textContent = lessons[index].problems || None;
+        document.getElementById("lessonSolutions").textContent = lessons[index].solutions || None;
+    }
+
+    const nextLessonBtn = document.getElementById("nextLessonBtn")
+    nextLessonBtn.addEventListener("click", () => {
+        if (lessonIndex < lessons.length - 1) {
+          lessonIndex++;
+          showLesson(lessonIndex);
+      }
+    })
+
+    const lastLessonBtn = document.getElementById("lastLessonBtn")
+    lastLessonBtn.addEventListener("click", () => {
+        if (lessonIndex > 0) {
+          lessonIndex--;
+          showLesson(lessonIndex);
+      }
+    })
+
   </script>
 </html>

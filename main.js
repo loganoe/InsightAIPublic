@@ -3,9 +3,7 @@ const { app, BrowserWindow, ipcMain} = require("electron");
 const { GoogleGenAI, Modality} = require('@google/genai');
 const fs = require('node:fs')
 
-
-const { GoogleGenAI } = require('@google/genai');
-var courseprompt = "Take this topic and make around 10 detailed mini lessons on the topic. Output an array (in JSON format) of objects with the keys title and description. The title should be a short title for the lesson and the description should be a detailed description of what will be covered in the lesson. The topic is: ";
+var courseprompt = "Take this topic and make around 10 detailed mini lessons on the topic. Output an array (in JSON format) of objects with the keys title, description examples, problems, and solutions to the problems. Solutions should always be a number if the topic relates to math. The title should be a short title for the lesson and the description should be a detailed description of what will be covered in the lesson. The topic is: ";
 
 function createWindow() {
   const path = require('path');
@@ -134,6 +132,7 @@ async function createImage(text) {
       console.log("Image saved as gemini-native-image.png");
     }
   }
+}
 
 function stripJsonCodeBlock(str) {
   const match = str.match(/\{[\s\S]*\}/);
