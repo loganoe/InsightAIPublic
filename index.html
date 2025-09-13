@@ -2,6 +2,85 @@
   <head>
     <meta charset="UTF-8" />
     <title>Hello Electron</title>
+    <style>
+      body {
+        font-family: 'Segoe UI', Arial, sans-serif;
+        background: #f6f8fa;
+        margin: 0;
+        padding: 0;
+      }
+      .container {
+        max-width: 700px;
+        margin: 40px auto;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+        padding: 32px 40px;
+      }
+      h2 {
+        color: #2d3748;
+        margin-bottom: 8px;
+      }
+      #lessonDescription {
+        color: #4a5568;
+        font-size: 1.1em;
+        margin-bottom: 24px;
+      }
+      #nextLessonBtn, #lastLessonBtn, #submitText{
+        background: linear-gradient(90deg, #3182ce 60%, #00b4d8 100%);
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        padding: 10px 22px;
+        font-size: 1em;
+        margin: 0 8px 16px 0;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(49,130,206,0.08);
+        transition: transform 0.15s, box-shadow 0.15s, background 0.2s;
+      }
+      #nextLessonBtn:hover, #lastLessonBtn:hover, #submitText:hover{
+        background: linear-gradient(90deg, #2563eb 60%, #48cae4 100%);
+        transform: translateY(-2px) scale(1.04);
+        box-shadow: 0 4px 16px rgba(49,130,206,0.18);
+      }
+      input, select, button {
+        font-size: 1em;
+        margin-bottom: 12px;
+        padding: 8px 12px;
+        border-radius: 6px;
+        border: 1px solid #cbd5e1;
+        outline: none;
+      }
+      input:focus, select:focus {
+        border-color: #3182ce;
+      }
+      #geminiStuff {
+        margin-bottom: 24px;
+      }
+      .nav-btns {
+        margin-bottom: 24px;
+      }
+      .examples {
+        background: #e3f2fd;
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 18px;
+      }
+      .problems {
+        background: #fff3cd;
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 18px;
+      }
+      .problem-block {
+        margin-bottom: 16px;
+      }
+      .answer-input {
+        margin-top: 6px;
+        margin-bottom: 6px;
+        width: 100%;
+      }
+    </style>
   </head>
     <input type="text" id="inputField" placeholder="write a topic that u wanna learn abt"></input>
     
@@ -23,15 +102,18 @@
 
     </div>
 
-    <div id="lessonContainer">
-    <h2 id="lessonTitle"></h2>
-    <p id="lessonDescription"></p>
-    <p id="lessonExamples"></p>
-    <p id="lessonProblems"></p>
-    <p id="lessonSolutions" style="display:none"></p>
-    </div>
+    <div class="container">
+      <div id="lessonContainer">
+        <h2 id="lessonTitle"></h2>
+        <p id="lessonDescription"></p>
+        <div id="lessonExamples"></div>
+        <div id="lessonProblems"></div>
+      </div>
+  <div class="nav-btns">
     <button id="nextLessonBtn">Next Lesson</button>
     <button id="lastLessonBtn">Last Lesson</button>
+  </div>
+</div>
   </body>
 
   <script>
@@ -92,11 +174,33 @@
     var lessonIndex = 0;
 
     function showLesson(index){
-        document.getElementById("lessonTitle").textContent = lessons[index].title || "Course Description";
-        document.getElementById("lessonDescription").textContent = lessons[index].description;
-        document.getElementById("lessonExamples").textContent = lessons[index].examples || None;
-        document.getElementById("lessonProblems").textContent = lessons[index].problems || None;
-        document.getElementById("lessonSolutions").textContent = lessons[index].solutions || None;
+      const lesson = lessons[index];
+      document.getElementById("lessonTitle").textContent = lesson.title || "Course Description";
+      document.getElementById("lessonDescription").textContent = lesson.description || "";
+
+      const examplesDiv = document.getElementById("lessonExamples");
+      examplesDiv.innerHTML = "";
+      if (lesson.examples && lesson.examples.length) {
+        examplesDiv.className = "examples";
+        examplesDiv.innerHTML = `<strong>Examples:</strong><ul>` + lesson.examples.map(e => `<li>${e}</li>`).join("") + `</ul>`;
+      } else {
+        examplesDiv.className = "";
+      }
+
+      const problemsDiv = document.getElementById("lessonProblems");
+      problemsDiv.innerHTML = "";
+      if (lesson.problems && lesson.problems.length) {
+        problemsDiv.className = "problems";
+        problemsDiv.innerHTML = `<strong>Problems:</strong>` + lesson.problems.map((p, i) => `
+          <div class="problem-block">
+            <div>${p}</div>
+            <input class="answer-input" type="text" placeholder="Your answer..." id="answer-${i}">
+            <button class="checkAnswerBtn">Check Answer</button>
+          </div>
+        `).join("");
+      } else {
+        problemsDiv.className = "";
+      }
     }
 
     const nextLessonBtn = document.getElementById("nextLessonBtn")
@@ -115,5 +219,18 @@
       }
     })
 
+    const checkAnswerBtns = document.querySelectorAll(".check-btn");
+    checkAnswerBtns.forEach((btn, i) => {
+      btn.addEventListener("click", () => {
+      const answerInput = document.getElementById(`answer-${i}`);
+      const userAnswer = answerInput.value.trim();
+      const correctAnswer = lessons[lessonIndex].solutions[i].trim();
+      if (userAnswer.toLowerCase() === correctAnswer.toLowerCase()) {
+        console.log("Yay");
+      } else {
+        console.log("Boohoo");
+      }
+    });
+  });
   </script>
 </html>
