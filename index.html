@@ -195,9 +195,28 @@
           <div class="problem-block">
             <div>${p}</div>
             <input class="answer-input" type="text" placeholder="Your answer..." id="answer-${i}">
-            <button class="checkAnswerBtn">Check Answer</button>
+            <button class="check-btn" data-index="${i}">Check Answer</button>
+            <span class="feedback" id="feedback-${i}"></span>
           </div>
         `).join("");
+
+        // Add event listeners for check buttons after rendering
+        lesson.problems.forEach((_, i) => {
+          const btn = document.querySelector(`.check-btn[data-index='${i}']`);
+          btn.onclick = function() {
+            const answerInput = document.getElementById(`answer-${i}`);
+            const userAnswer = answerInput.value.trim();
+            const correctAnswer = (lesson.solutions && lesson.solutions[i]) ? lesson.solutions[i].trim() : "";
+            const feedback = document.getElementById(`feedback-${i}`);
+            if (userAnswer.toLowerCase() === correctAnswer.toLowerCase()) {
+              feedback.textContent = "✅ Correct!";
+              feedback.style.color = "#38a169";
+            } else {
+              feedback.textContent = "❌ Try again.";
+              feedback.style.color = "#e53e3e";
+            }
+          };
+        });
       } else {
         problemsDiv.className = "";
       }
@@ -219,18 +238,6 @@
       }
     })
 
-    const checkAnswerBtns = document.querySelectorAll(".check-btn");
-    checkAnswerBtns.forEach((btn, i) => {
-      btn.addEventListener("click", () => {
-      const answerInput = document.getElementById(`answer-${i}`);
-      const userAnswer = answerInput.value.trim();
-      const correctAnswer = lessons[lessonIndex].solutions[i].trim();
-      if (userAnswer.toLowerCase() === correctAnswer.toLowerCase()) {
-        console.log("Yay");
-      } else {
-        console.log("Boohoo");
-      }
-    });
-  });
+  // Remove global check-btn event listener code, now handled in showLesson
   </script>
 </html>
