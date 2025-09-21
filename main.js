@@ -1,9 +1,14 @@
-const { app, BrowserWindow, ipcMain} = require("electron");
+const { app, BrowserWindow, ipcMain, ipcRenderer} = require("electron");
 
 const { GoogleGenAI, Modality} = require('@google/genai');
 const fs = require('node:fs')
 
-var courseprompt = "Take this topic and make around 10 detailed mini lessons on the topic. Output an array (in JSON format) of objects with the keys title, description examples, problems, and solutions to the problems. Solutions should always be a number if the topic relates to math. The title should be a short title for the lesson and the description should be a detailed description of what will be covered in the lesson. The topic is: ";
+var courseprompt = `Take this topic and make around 10 detailed mini lessons on the topic. 
+Output an array (in JSON format) of objects with the keys title, description examples, problems, and solutions to the problems. 
+Solutions should always be a number if the topic relates to math. 
+The title should be a short title for the lesson and the description 
+should be a detailed description of the lesson material, as well as the actual material. 
+The topic is: `;
 
 function createWindow() {
   const path = require('path');
@@ -103,6 +108,45 @@ async function testGemini(prompt="tell me a joke"){
 
 }
 
+ipcMain.handle('checkAnswer', async (event, question, userAnswer, correctAnswer) => {
+  const result = await checkAnswer(question, userAnswer, correctAnswer);
+  return result;
+})
+
+async function checkAnswer(question, userAnswer, correctAnswer){
+  const prompt = `Here is a question, an answer that the user gave, and the correct answer. Your job is to determine whether the user's answer is close enough to the correct answer or conveys the same idea. If it is sufficiently correct, reply exactly with the word: YES. Otherwise reply with concise, constructive feedback explaining what's wrong or missing.\n\nQuestion: ${question}\nUser's answer: ${userAnswer}\nCorrect answer: ${correctAnswer}`;
+
+  try {
+    const gemini = new GoogleGenAI({ apiKey: 'AIzaSyBvoX_BBVn3BR1iLDLVxp4Sxzx_tFVMk7Q' });
+    const model = 'gemini-2.0-flash';
+    const contents = [
+      {
+        role: 'user',
+        parts: [{ text: prompt }]
+      }
+    ];
+
+    const response = await gemini.models.generateContent({
+      model,
+      contents,
+      config: {
+        responseModalities: [Modality.TEXT]
+      }
+    });
+
+    let out = '';
+    const parts = response.candidates?.[0]?.content?.parts || [];
+    for (const part of parts) {
+      if (part.text) out += part.text;
+    }
+
+    out = out.trim();
+    return out;
+  } catch (err) {
+    console.error('checkAnswer error', err);
+    return `ERROR: ${err.message || err}`;
+  }
+}
 
 ipcMain.handle('testTTI', (event, text) => {
   createImage(text);
