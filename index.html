@@ -200,20 +200,30 @@
           </div>
         `).join("");
 
-        // Add event listeners for check buttons after rendering
+
         lesson.problems.forEach((_, i) => {
           const btn = document.querySelector(`.check-btn[data-index='${i}']`);
-          btn.onclick = function() {
+
+          btn.onclick = async function() {
+            const question = lesson.problems[i];
             const answerInput = document.getElementById(`answer-${i}`);
             const userAnswer = answerInput.value.trim();
-            const correctAnswer = (lesson.solutions && lesson.solutions[i]) ? lesson.solutions[i].trim() : "";
+            const correctAnswer = (lesson.solutions && lesson.solutions[i] !== undefined && lesson.solutions[i] !== null) ? String(lesson.solutions[i]).trim() : "";
             const feedback = document.getElementById(`feedback-${i}`);
-            if (userAnswer.toLowerCase() === correctAnswer.toLowerCase()) {
-              feedback.textContent = "✅ Correct!";
-              feedback.style.color = "#38a169";
+
+            const response = await window.electronAPI.checkAnswer(question, userAnswer, correctAnswer);
+            const normalized = (response || '').toString().trim();
+
+            if (normalized.toUpperCase() === 'YES') {
+              feedback.textContent = '✅ Correct!';
+              feedback.style.color = '#38a169';
+            } else if (!normalized) {
+              feedback.textContent = '❌ No feedback received.';
+              feedback.style.color = '#e53e3e';
             } else {
-              feedback.textContent = "❌ Try again.";
-              feedback.style.color = "#e53e3e";
+              const short = normalized.length > 300 ? normalized.slice(0,300) + '…' : normalized;
+              feedback.textContent = '❌ ' + short;
+              feedback.style.color = '#e53e3e';
             }
           };
         });
@@ -237,7 +247,5 @@
           showLesson(lessonIndex);
       }
     })
-
-  // Remove global check-btn event listener code, now handled in showLesson
   </script>
 </html>
