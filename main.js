@@ -40,13 +40,14 @@ ipcMain.handle('testGemini', async () => {
   return joke;
 });
 
-ipcMain.handle('testGeminiResponse', async (event, prompt) => {
-  response = await testGemini(prompt);
+ipcMain.handle('testGeminiResponse', async (event, prompt, difficulty) => {
+  response = await testGemini(prompt, difficulty);
   return response;
 })
 
-async function testGemini(prompt="tell me a joke"){
+async function testGemini(prompt="tell me a joke", difficulty){
   
+  prompt = `${prompt}, THE DIFFICULTY OF THE COURSE IS ${difficulty}`;
   console.log("testing gemini");
   var stuff = '';
 
