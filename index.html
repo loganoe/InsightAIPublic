@@ -84,10 +84,10 @@
   </head>
     <input type="text" id="inputField" placeholder="write a topic that u wanna learn abt"></input>
     
-<select name="cars" id="cars">
-  <option value="Easy">Easy</option>
-  <option value="Medium">Saab</option>
-  <option value="mercedes">Mercedes</option>
+<select name="difficulty-div" id="difficulty-div">
+  <option value="Easy" selected>Easy</option>
+  <option value="Mediocre">Mediocre</option>
+  <option value="Rigorous">Rigorous</option>
 </select>
     <button id="submitText">Submit</button>
     
@@ -117,8 +117,7 @@
   </body>
 
   <script>
-    var lessons = []
-
+    var lessons = [];
     //Checkbox
     const checkbox = document.getElementById("local-mode");
     checkbox.addEventListener('change', async () => {
@@ -139,7 +138,10 @@
     const submitText = document.getElementById("submitText");
     submitText.addEventListener("click", async () => {
       await new Promise(r => setTimeout(r, 200));
-      var response = await window.electronAPI.testGeminiResponse(document.getElementById('inputField').value);
+
+      const difficulty = document.getElementById('difficulty-div')?.value ?? 'Easy';
+
+      var response = await window.electronAPI.testGeminiResponse(document.getElementById('inputField').value, difficulty);
 
       for (let i = 0; i < response.length; i++){
         lessons.push({
@@ -247,5 +249,6 @@
           showLesson(lessonIndex);
       }
     })
+
   </script>
 </html>
