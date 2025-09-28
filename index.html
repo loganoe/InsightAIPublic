@@ -1,254 +1,738 @@
 <!DOCTYPE html>
-  <head>
+<html lang="en">
+<head>
     <meta charset="UTF-8" />
-    <title>Hello Electron</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Learning Platform</title>
     <style>
-      body {
-        font-family: 'Segoe UI', Arial, sans-serif;
-        background: #f6f8fa;
+      * {
         margin: 0;
         padding: 0;
+        box-sizing: border-box;
       }
-      .container {
-        max-width: 700px;
-        margin: 40px auto;
-        background: #fff;
-        border-radius: 12px;
-        box-shadow: 0 2px 16px rgba(0,0,0,0.08);
-        padding: 32px 40px;
-      }
-      h2 {
+
+      body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
         color: #2d3748;
-        margin-bottom: 8px;
+        line-height: 1.6;
       }
+
+      .main-header {
+        text-align: center;
+        padding: 2rem 1rem;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        margin-bottom: 2rem;
+      }
+
+      .main-header h1 {
+        color: white;
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      }
+
+      .main-header p {
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 1.1rem;
+        font-weight: 300;
+      }
+
+      .input-section {
+        max-width: 800px;
+        margin: 0 auto 3rem;
+        padding: 0 1rem;
+      }
+
+      .input-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        padding: 2rem;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+      }
+
+      .input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+
+      .input-row {
+        display: flex;
+        gap: 1rem;
+        align-items: end;
+      }
+
+      .form-group {
+        flex: 1;
+      }
+
+      .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: #4a5568;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .form-input {
+        width: 100%;
+        padding: 1rem 1.5rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: white;
+        font-family: inherit;
+      }
+
+      .form-input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        transform: translateY(-2px);
+      }
+
+      .form-select {
+        width: 200px;
+        padding: 1rem 1.5rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 1rem;
+        background: white;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-family: inherit;
+      }
+
+      .form-select:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+
+      .submit-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 1rem 2rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        min-width: 140px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .submit-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+      }
+
+      .submit-btn:active {
+        transform: translateY(-1px);
+      }
+
+      .submit-btn:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      /* Loader Styles */
+      .loader {
+        display: none;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+      }
+
+      .loader.active {
+        display: block;
+      }
+
+      .spinner {
+        width: 20px;
+        height: 20px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top-color: white;
+        animation: spin 1s ease-in-out infinite;
+      }
+
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+
+      .btn-text {
+        transition: opacity 0.3s ease;
+      }
+
+      .btn-text.hidden {
+        opacity: 0;
+      }
+
+      /* Full Page Loader */
+      .page-loader {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        flex-direction: column;
+      }
+
+      .page-loader.active {
+        display: flex;
+      }
+
+      .page-loader-spinner {
+        width: 50px;
+        height: 50px;
+        border: 4px solid rgba(102, 126, 234, 0.3);
+        border-radius: 50%;
+        border-top-color: #667eea;
+        animation: spin 1s ease-in-out infinite;
+        margin-bottom: 1rem;
+      }
+
+      .page-loader-text {
+        font-size: 1.1rem;
+        color: #4a5568;
+        font-weight: 500;
+      }
+
+      .container {
+        max-width: 1000px;
+        margin: 0 auto 2rem;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: 20px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        padding: 2.5rem;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        margin-left: 1rem;
+        margin-right: 1rem;
+      }
+
+      #lessonTitle {
+        color: #2d3748;
+        margin-bottom: 1rem;
+        font-size: 2rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
       #lessonDescription {
         color: #4a5568;
-        font-size: 1.1em;
-        margin-bottom: 24px;
+        font-size: 1.1rem;
+        margin-bottom: 2rem;
+        line-height: 1.7;
       }
-      #nextLessonBtn, #lastLessonBtn, #submitText{
-        background: linear-gradient(90deg, #3182ce 60%, #00b4d8 100%);
-        color: #fff;
-        border: none;
-        border-radius: 6px;
-        padding: 10px 22px;
-        font-size: 1em;
-        margin: 0 8px 16px 0;
-        cursor: pointer;
-        box-shadow: 0 2px 8px rgba(49,130,206,0.08);
-        transition: transform 0.15s, box-shadow 0.15s, background 0.2s;
-      }
-      #nextLessonBtn:hover, #lastLessonBtn:hover, #submitText:hover{
-        background: linear-gradient(90deg, #2563eb 60%, #48cae4 100%);
-        transform: translateY(-2px) scale(1.04);
-        box-shadow: 0 4px 16px rgba(49,130,206,0.18);
-      }
-      input, select, button {
-        font-size: 1em;
-        margin-bottom: 12px;
-        padding: 8px 12px;
-        border-radius: 6px;
-        border: 1px solid #cbd5e1;
-        outline: none;
-      }
-      input:focus, select:focus {
-        border-color: #3182ce;
-      }
-      #geminiStuff {
-        margin-bottom: 24px;
-      }
-      .nav-btns {
-        margin-bottom: 24px;
-      }
+
       .examples {
-        background: #e3f2fd;
-        border-radius: 8px;
-        padding: 12px;
-        margin-bottom: 18px;
+        background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        border-left: 4px solid #667eea;
       }
+
+      .examples strong {
+        color: #667eea;
+        font-size: 1.1rem;
+        display: block;
+        margin-bottom: 1rem;
+      }
+
+      .examples ul {
+        margin-left: 1.5rem;
+      }
+
+      .examples li {
+        margin-bottom: 0.5rem;
+        color: #4a5568;
+      }
+
       .problems {
-        background: #fff3cd;
-        border-radius: 8px;
-        padding: 12px;
-        margin-bottom: 18px;
+        background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        border-left: 4px solid #f39c12;
       }
+
+      .problems strong {
+        color: #e67e22;
+        font-size: 1.1rem;
+        display: block;
+        margin-bottom: 1.5rem;
+      }
+
       .problem-block {
-        margin-bottom: 16px;
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        border: 1px solid rgba(0,0,0,0.05);
       }
+
+      .problem-block:last-child {
+        margin-bottom: 0;
+      }
+
       .answer-input {
-        margin-top: 6px;
-        margin-bottom: 6px;
         width: 100%;
+        margin: 1rem 0;
+        padding: 0.8rem 1rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+      }
+
+      .answer-input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+
+      .check-btn {
+        background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 0.7rem 1.5rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(72, 187, 120, 0.3);
+        margin-right: 1rem;
+      }
+
+      .check-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(72, 187, 120, 0.4);
+      }
+
+      .feedback {
+        font-weight: 600;
+        margin-left: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        display: inline-block;
+        margin-top: 0.5rem;
+      }
+
+      .nav-btns {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin-top: 2rem;
+      }
+
+      .nav-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 1rem 2rem;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        min-width: 140px;
+      }
+
+      .nav-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+      }
+
+      .nav-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .debug-section {
+        position: fixed;
+        top: 10px;
+        right: 10px;
+        background: rgba(0,0,0,0.8);
+        color: white;
+        padding: 1rem;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        max-width: 300px;
+      }
+
+      .invisible {
+        display: none;
+      }
+
+      /* Responsive Design */
+      @media (max-width: 768px) {
+        .main-header h1 {
+          font-size: 2rem;
+        }
+
+        .input-row {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .form-select {
+          width: 100%;
+        }
+
+        .container {
+          margin: 0 0.5rem 2rem;
+          padding: 1.5rem;
+        }
+
+        .nav-btns {
+          flex-direction: column;
+          align-items: center;
+        }
+
+        .nav-btn {
+          width: 200px;
+        }
+      }
+
+      /* Animation for content appearance */
+      .fade-in {
+        animation: fadeIn 0.5s ease-in;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
       }
     </style>
-  </head>
-    <input type="text" id="inputField" placeholder="write a topic that u wanna learn abt"></input>
-    
-<select name="difficulty-div" id="difficulty-div">
-  <option value="Easy" selected>Easy</option>
-  <option value="Mediocre">Mediocre</option>
-  <option value="Rigorous">Rigorous</option>
-</select>
-    <button id="submitText">Submit</button>
-    
-    <input type="checkbox" id="local-mode" checked> Local Mode </input>
-    <button id="testgemini">Tell Me a Joke</button>
-    <p id="testGeminiArea">Text: None</p>
-
-    <p id="geminiResponseArea">Response: None</p>
-    <input type="text" id="testTTI">Test Text to Image</input>
-    <button id="submitTTI">Submit TTI</button>
-    <div id="geminiStuff">
-
+</head>
+<body>
+    <!-- Full Page Loader -->
+    <div class="page-loader" id="pageLoader">
+        <div class="page-loader-spinner"></div>
+        <div class="page-loader-text">Generating your personalized lessons...</div>
     </div>
 
-    <div class="container">
-      <div id="lessonContainer">
+    <!-- Main Header -->
+    <div class="main-header">
+        <h1>AI Learning Platform</h1>
+        <p>Personalized lessons tailored to your learning style</p>
+    </div>
+
+    <!-- Input Section -->
+    <div class="input-section">
+        <div class="input-card">
+            <div class="input-group">
+                <div class="input-row">
+                    <div class="form-group">
+                        <label class="form-label" for="inputField">What would you like to learn?</label>
+                        <input type="text" id="inputField" class="form-input" placeholder="e.g., Python programming, calculus, Spanish grammar...">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="difficulty-div">Difficulty Level</label>
+                        <select name="difficulty-div" id="difficulty-div" class="form-select">
+                            <option value="Easy" selected>Easy</option>
+                            <option value="Mediocre">Intermediate</option>
+                            <option value="Rigorous">Advanced</option>
+                        </select>
+                    </div>
+                    <button id="submitText" class="submit-btn">
+                        <span class="btn-text">Generate Lessons</span>
+                        <div class="loader">
+                            <div class="spinner"></div>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Debug Section (hidden by default) -->
+    <div class="debug-section invisible">
+        <input type="checkbox" id="local-mode" checked> Local Mode<br>
+        <button id="testgemini">Tell Me a Joke</button><br>
+        <p id="testGeminiArea">Text: None</p>
+        <p id="geminiResponseArea">Response: None</p>
+        <input type="text" id="testTTI" placeholder="Test Text to Image">
+        <button id="submitTTI">Submit TTI</button>
+    </div>
+
+    <div id="geminiStuff"></div>
+<center>
+    <!-- Lesson Container -->
+    <div class="container" id="lessonContainer" style="display: none;">
         <h2 id="lessonTitle"></h2>
         <p id="lessonDescription"></p>
         <div id="lessonExamples"></div>
         <div id="lessonProblems"></div>
-      </div>
-  <div class="nav-btns">
-    <button id="nextLessonBtn">Next Lesson</button>
-    <button id="lastLessonBtn">Last Lesson</button>
-  </div>
-</div>
-  </body>
+        
+        <div class="nav-btns">
+            <button id="lastLessonBtn" class="nav-btn">← Previous Lesson</button>
+            <button id="nextLessonBtn" class="nav-btn">Next Lesson →</button>
+        </div>
+    </div>
+</center>
 
-  <script>
-    var lessons = [];
-    //Checkbox
-    const checkbox = document.getElementById("local-mode");
-    checkbox.addEventListener('change', async () => {
-      const checked = checkbox.checked;
-      const test = await window.electronAPI.changeState(checked);
-      console.log(`Changed State: ${test}`)
-    })
+    <script>
+        var lessons = [];
+        var lessonIndex = 0;
 
-    //Test Gemini Integration
-    const testgemini = document.getElementById('testgemini');
-    testgemini.addEventListener('click', async () => {
-      await new Promise(r => setTimeout(r, 200));
-      var joke = await window.electronAPI.testGemini();
-      document.getElementById('testGeminiArea').innerHTML = `Text: ${joke}`;
-    })
-    
-    //Get Text From Gemini Integration
-    const submitText = document.getElementById("submitText");
-    submitText.addEventListener("click", async () => {
-      await new Promise(r => setTimeout(r, 200));
+        // Utility functions
+        function showLoader() {
+            document.getElementById('pageLoader').classList.add('active');
+        }
 
-      const difficulty = document.getElementById('difficulty-div')?.value ?? 'Easy';
+        function hideLoader() {
+            document.getElementById('pageLoader').classList.remove('active');
+        }
 
-      var response = await window.electronAPI.testGeminiResponse(document.getElementById('inputField').value, difficulty);
+        function showButtonLoader(buttonId) {
+            const button = document.getElementById(buttonId);
+            const loader = button.querySelector('.loader');
+            const text = button.querySelector('.btn-text');
+            
+            button.disabled = true;
+            loader.classList.add('active');
+            text.classList.add('hidden');
+        }
 
-      for (let i = 0; i < response.length; i++){
-        lessons.push({
-          title: response[i].title,
-          description: response[i].description,
-          examples: response[i].examples,
-          problems: response[i].problems,
-          solutions: response[i].solutions
+        function hideButtonLoader(buttonId) {
+            const button = document.getElementById(buttonId);
+            const loader = button.querySelector('.loader');
+            const text = button.querySelector('.btn-text');
+            
+            button.disabled = false;
+            loader.classList.remove('active');
+            text.classList.remove('hidden');
+        }
+
+        // Checkbox for local mode
+        const checkbox = document.getElementById("local-mode");
+        checkbox.addEventListener('change', async () => {
+            const checked = checkbox.checked;
+            const test = await window.electronAPI.changeState(checked);
+            console.log(`Changed State: ${test}`);
         });
-      }
-      showLesson(lessonIndex);
 
-      console.log(lessons);
-      // for (let i = 0; i < response.length; i++) {
-      //   var h1 = document.createElement("h1");
-      //   h1.innerText = response[i].title; 
-      //   var p = document.createElement("p");
-      //   p.innerText = response[i].description;
-      //   document.getElementById("geminiStuff").appendChild(h1);
-      //   document.getElementById("geminiStuff").appendChild(p);
-      // }
-      // console.log(response);
-    })
-
-    //This should work but it doesnt, tries to use google api integration for imagen
-    const textTTIButton = document.getElementById('submitTTI');
-    textTTIButton.addEventListener("click", async () => {
-      await new Promise(r => setTimeout(r, 200));
-      await window.electronAPI.testTextToImage(document.getElementById("testTTI").value);
-    })
-
-    var lessonIndex = 0;
-
-    function showLesson(index){
-      const lesson = lessons[index];
-      document.getElementById("lessonTitle").textContent = lesson.title || "Course Description";
-      document.getElementById("lessonDescription").textContent = lesson.description || "";
-
-      const examplesDiv = document.getElementById("lessonExamples");
-      examplesDiv.innerHTML = "";
-      if (lesson.examples && lesson.examples.length) {
-        examplesDiv.className = "examples";
-        examplesDiv.innerHTML = `<strong>Examples:</strong><ul>` + lesson.examples.map(e => `<li>${e}</li>`).join("") + `</ul>`;
-      } else {
-        examplesDiv.className = "";
-      }
-
-      const problemsDiv = document.getElementById("lessonProblems");
-      problemsDiv.innerHTML = "";
-      if (lesson.problems && lesson.problems.length) {
-        problemsDiv.className = "problems";
-        problemsDiv.innerHTML = `<strong>Problems:</strong>` + lesson.problems.map((p, i) => `
-          <div class="problem-block">
-            <div>${p}</div>
-            <input class="answer-input" type="text" placeholder="Your answer..." id="answer-${i}">
-            <button class="check-btn" data-index="${i}">Check Answer</button>
-            <span class="feedback" id="feedback-${i}"></span>
-          </div>
-        `).join("");
-
-
-        lesson.problems.forEach((_, i) => {
-          const btn = document.querySelector(`.check-btn[data-index='${i}']`);
-
-          btn.onclick = async function() {
-            const question = lesson.problems[i];
-            const answerInput = document.getElementById(`answer-${i}`);
-            const userAnswer = answerInput.value.trim();
-            const correctAnswer = (lesson.solutions && lesson.solutions[i] !== undefined && lesson.solutions[i] !== null) ? String(lesson.solutions[i]).trim() : "";
-            const feedback = document.getElementById(`feedback-${i}`);
-
-            const response = await window.electronAPI.checkAnswer(question, userAnswer, correctAnswer);
-            const normalized = (response || '').toString().trim();
-
-            if (normalized.toUpperCase() === 'YES') {
-              feedback.textContent = '✅ Correct!';
-              feedback.style.color = '#38a169';
-            } else if (!normalized) {
-              feedback.textContent = '❌ No feedback received.';
-              feedback.style.color = '#e53e3e';
-            } else {
-              const short = normalized.length > 300 ? normalized.slice(0,300) + '…' : normalized;
-              feedback.textContent = '❌ ' + short;
-              feedback.style.color = '#e53e3e';
+        // Test Gemini Integration
+        const testgemini = document.getElementById('testgemini');
+        testgemini.addEventListener('click', async () => {
+            await new Promise(r => setTimeout(r, 200));
+            var joke = await window.electronAPI.testGemini();
+            document.getElementById('testGeminiArea').innerHTML = `Text: ${joke}`;
+        });
+        
+        // Main submit functionality
+        const submitText = document.getElementById("submitText");
+        submitText.addEventListener("click", async () => {
+            const inputValue = document.getElementById('inputField').value.trim();
+            
+            if (!inputValue) {
+                alert('Please enter a topic to learn about!');
+                return;
             }
-          };
+
+            showButtonLoader('submitText');
+            showLoader();
+
+            try {
+                await new Promise(r => setTimeout(r, 300)); // Small delay for better UX
+
+                const difficulty = document.getElementById('difficulty-div')?.value ?? 'Easy';
+                var response = await window.electronAPI.testGeminiResponse(inputValue, difficulty);
+
+                lessons = [];
+                for (let i = 0; i < response.length; i++) {
+                    lessons.push({
+                        title: response[i].title,
+                        description: response[i].description,
+                        examples: response[i].examples,
+                        problems: response[i].problems,
+                        solutions: response[i].solutions
+                    });
+                }
+                
+                lessonIndex = 0;
+                showLesson(lessonIndex);
+                
+                // Show the lesson container with animation
+                const container = document.getElementById('lessonContainer');
+                container.style.display = 'block';
+                container.classList.add('fade-in');
+                
+                // Scroll to lessons
+                container.scrollIntoView({ behavior: 'smooth' });
+
+                console.log(lessons);
+            } catch (error) {
+                console.error('Error generating lessons:', error);
+                alert('Sorry, there was an error generating your lessons. Please try again.');
+            } finally {
+                hideButtonLoader('submitText');
+                hideLoader();
+            }
         });
-      } else {
-        problemsDiv.className = "";
-      }
-    }
 
-    const nextLessonBtn = document.getElementById("nextLessonBtn")
-    nextLessonBtn.addEventListener("click", () => {
-        if (lessonIndex < lessons.length - 1) {
-          lessonIndex++;
-          showLesson(lessonIndex);
-      }
-    })
+        // Text to Image functionality
+        const textTTIButton = document.getElementById('submitTTI');
+        textTTIButton.addEventListener("click", async () => {
+            await new Promise(r => setTimeout(r, 200));
+            await window.electronAPI.testTextToImage(document.getElementById("testTTI").value);
+        });
 
-    const lastLessonBtn = document.getElementById("lastLessonBtn")
-    lastLessonBtn.addEventListener("click", () => {
-        if (lessonIndex > 0) {
-          lessonIndex--;
-          showLesson(lessonIndex);
-      }
-    })
+        function showLesson(index) {
+            if (!lessons[index]) return;
 
-  </script>
+            const lesson = lessons[index];
+            document.getElementById("lessonTitle").textContent = lesson.title || "Course Description";
+            document.getElementById("lessonDescription").textContent = lesson.description || "";
+
+            // Update examples
+            const examplesDiv = document.getElementById("lessonExamples");
+            examplesDiv.innerHTML = "";
+            if (lesson.examples && lesson.examples.length) {
+                examplesDiv.className = "examples";
+                examplesDiv.innerHTML = `<strong>📚 Examples:</strong><ul>` + 
+                    lesson.examples.map(e => `<li>${e}</li>`).join("") + `</ul>`;
+            } else {
+                examplesDiv.className = "";
+            }
+
+            // Update problems
+            const problemsDiv = document.getElementById("lessonProblems");
+            problemsDiv.innerHTML = "";
+            if (lesson.problems && lesson.problems.length) {
+                problemsDiv.className = "problems";
+                problemsDiv.innerHTML = `<strong>🎯 Practice Problems:</strong>` + 
+                    lesson.problems.map((p, i) => `
+                        <div class="problem-block">
+                            <div><strong>Problem ${i + 1}:</strong> ${p}</div>
+                            <input class="answer-input" type="text" placeholder="Your answer..." id="answer-${i}">
+                            <button class="check-btn" data-index="${i}">Check Answer</button>
+                            <span class="feedback" id="feedback-${i}"></span>
+                        </div>
+                    `).join("");
+
+                // Add event listeners for check buttons
+                lesson.problems.forEach((_, i) => {
+                    const btn = document.querySelector(`.check-btn[data-index='${i}']`);
+                    btn.onclick = async function() {
+                        const question = lesson.problems[i];
+                        const answerInput = document.getElementById(`answer-${i}`);
+                        const userAnswer = answerInput.value.trim();
+                        const correctAnswer = (lesson.solutions && lesson.solutions[i] !== undefined && lesson.solutions[i] !== null) ? 
+                            String(lesson.solutions[i]).trim() : "";
+                        const feedback = document.getElementById(`feedback-${i}`);
+
+                        // Show loading state
+                        btn.textContent = 'Checking...';
+                        btn.disabled = true;
+
+                        try {
+                            const response = await window.electronAPI.checkAnswer(question, userAnswer, correctAnswer);
+                            const normalized = (response || '').toString().trim();
+
+                            if (normalized.toUpperCase() === 'YES') {
+                                feedback.textContent = '✅ Correct!';
+                                feedback.style.color = '#38a169';
+                                feedback.style.background = '#f0fff4';
+                            } else if (!normalized) {
+                                feedback.textContent = '❌ No feedback received.';
+                                feedback.style.color = '#e53e3e';
+                                feedback.style.background = '#fed7d7';
+                            } else {
+                                const short = normalized.length > 300 ? normalized.slice(0, 300) + '…' : normalized;
+                                feedback.textContent = '❌ ' + short;
+                                feedback.style.color = '#e53e3e';
+                                feedback.style.background = '#fed7d7';
+                            }
+                        } catch (error) {
+                            feedback.textContent = '❌ Error checking answer.';
+                            feedback.style.color = '#e53e3e';
+                            feedback.style.background = '#fed7d7';
+                        } finally {
+                            btn.textContent = 'Check Answer';
+                            btn.disabled = false;
+                        }
+                    };
+                });
+            } else {
+                problemsDiv.className = "";
+            }
+
+            // Update navigation buttons
+            updateNavigationButtons();
+        }
+
+        function updateNavigationButtons() {
+            const nextBtn = document.getElementById("nextLessonBtn");
+            const lastBtn = document.getElementById("lastLessonBtn");
+
+            nextBtn.disabled = lessonIndex >= lessons.length - 1;
+            lastBtn.disabled = lessonIndex <= 0;
+
+            if (nextBtn.disabled) {
+                nextBtn.textContent = "🎉 Course Complete!";
+            } else {
+                nextBtn.textContent = "Next Lesson →";
+            }
+        }
+
+        // Navigation button event listeners
+        const nextLessonBtn = document.getElementById("nextLessonBtn");
+        nextLessonBtn.addEventListener("click", () => {
+            if (lessonIndex < lessons.length - 1) {
+                lessonIndex++;
+                showLesson(lessonIndex);
+                document.getElementById('lessonContainer').scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+
+        const lastLessonBtn = document.getElementById("lastLessonBtn");
+        lastLessonBtn.addEventListener("click", () => {
+            if (lessonIndex > 0) {
+                lessonIndex--;
+                showLesson(lessonIndex);
+                document.getElementById('lessonContainer').scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+
+        // Enter key functionality
+        document.getElementById('inputField').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('submitText').click();
+            }
+        });
+    </script>
+</body>
 </html>
