@@ -4,10 +4,12 @@ const { GoogleGenAI, Modality} = require('@google/genai');
 const fs = require('node:fs')
 
 var courseprompt = `Take this topic and make around 10 detailed mini lessons on the topic. 
-Output an array (in JSON format) of objects with the keys title, description examples, problems, and solutions to the problems. 
-Solutions should always be a number if the topic relates to math. 
+Output an array (in JSON format) of objects with the keys title, description examples, 
+problems, and solutions to the problems. ***Solutions should always be a number if the topic relates to math***. 
 The title should be a short title for the lesson and the description 
-should be a detailed description of the lesson material, as well as the actual material. 
+should be a detailed description of the lesson material, as well as the actual material, plus other relevant REAL sources/links that 
+the user can use for further information on the topic. These can be Khan academy links that are REAL, or
+youtube videos on the topic. ONLY OUTPUT THE ABOVE SPECIFIED STUFF, NO BRACKETS SUCH AS [2, 1] or [4]. 
 The topic is: `;
 
 function createWindow() {
