@@ -4,437 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AI Learning Platform</title>
-    <style>
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
-      }
-
-      body {
-        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        min-height: 100vh;
-        color: #2d3748;
-        line-height: 1.6;
-      }
-
-      .main-header {
-        text-align: center;
-        padding: 2rem 1rem;
-        background: rgba(255, 255, 255, 0.1);
-        backdrop-filter: blur(10px);
-        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-        margin-bottom: 2rem;
-      }
-
-      .main-header h1 {
-        color: white;
-        font-size: 2.5rem;
-        font-weight: 700;
-        margin-bottom: 0.5rem;
-        text-shadow: 0 2px 4px rgba(0,0,0,0.3);
-      }
-
-      .main-header p {
-        color: rgba(255, 255, 255, 0.9);
-        font-size: 1.1rem;
-        font-weight: 300;
-      }
-
-      .input-section {
-        max-width: 800px;
-        margin: 0 auto 3rem;
-        padding: 0 1rem;
-      }
-
-      .input-card {
-        background: rgba(255, 255, 255, 0.95);
-        backdrop-filter: blur(20px);
-        border-radius: 20px;
-        box-shadow: 0 20px 40px rgba(0,0,0,0.1);
-        padding: 2rem;
-        border: 1px solid rgba(255, 255, 255, 0.3);
-      }
-
-      .input-group {
-        display: flex;
-        flex-direction: column;
-        gap: 1.5rem;
-      }
-
-      .input-row {
-        display: flex;
-        gap: 1rem;
-        align-items: end;
-      }
-
-      .form-group {
-        flex: 1;
-      }
-
-      .form-label {
-        display: block;
-        margin-bottom: 0.5rem;
-        font-weight: 600;
-        color: #4a5568;
-        font-size: 0.9rem;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-      }
-
-      .form-input {
-        width: 100%;
-        padding: 1rem 1.5rem;
-        border: 2px solid #e2e8f0;
-        border-radius: 12px;
-        font-size: 1rem;
-        transition: all 0.3s ease;
-        background: white;
-        font-family: inherit;
-      }
-
-      .form-input:focus {
-        outline: none;
-        border-color: #667eea;
-        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        transform: translateY(-2px);
-      }
-
-      .form-select {
-        width: 200px;
-        padding: 1rem 1.5rem;
-        border: 2px solid #e2e8f0;
-        border-radius: 12px;
-        font-size: 1rem;
-        background: white;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        font-family: inherit;
-      }
-
-      .form-select:focus {
-        outline: none;
-        border-color: #667eea;
-        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-      }
-
-      .submit-btn {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
-        border: none;
-        border-radius: 12px;
-        padding: 1rem 2rem;
-        font-size: 1.1rem;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
-        min-width: 140px;
-        position: relative;
-        overflow: hidden;
-      }
-
-      .submit-btn:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
-      }
-
-      .submit-btn:active {
-        transform: translateY(-1px);
-      }
-
-      .submit-btn:disabled {
-        opacity: 0.7;
-        cursor: not-allowed;
-        transform: none;
-      }
-
-      /* Loader Styles */
-      .loader {
-        display: none;
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-      }
-
-      .loader.active {
-        display: block;
-      }
-
-      .spinner {
-        width: 20px;
-        height: 20px;
-        border: 2px solid rgba(255, 255, 255, 0.3);
-        border-radius: 50%;
-        border-top-color: white;
-        animation: spin 1s ease-in-out infinite;
-      }
-
-      @keyframes spin {
-        to { transform: rotate(360deg); }
-      }
-
-      .btn-text {
-        transition: opacity 0.3s ease;
-      }
-
-      .btn-text.hidden {
-        opacity: 0;
-      }
-
-      /* Full Page Loader */
-      .page-loader {
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: rgba(255, 255, 255, 0.95);
-        backdrop-filter: blur(10px);
-        display: none;
-        align-items: center;
-        justify-content: center;
-        z-index: 1000;
-        flex-direction: column;
-      }
-
-      .page-loader.active {
-        display: flex;
-      }
-
-      .page-loader-spinner {
-        width: 50px;
-        height: 50px;
-        border: 4px solid rgba(102, 126, 234, 0.3);
-        border-radius: 50%;
-        border-top-color: #667eea;
-        animation: spin 1s ease-in-out infinite;
-        margin-bottom: 1rem;
-      }
-
-      .page-loader-text {
-        font-size: 1.1rem;
-        color: #4a5568;
-        font-weight: 500;
-      }
-
-      .container {
-        max-width: 1000px;
-        margin: 0 auto 2rem;
-        background: rgba(255, 255, 255, 0.95);
-        backdrop-filter: blur(20px);
-        border-radius: 20px;
-        box-shadow: 0 20px 40px rgba(0,0,0,0.1);
-        padding: 2.5rem;
-        border: 1px solid rgba(255, 255, 255, 0.3);
-        margin-left: 1rem;
-        margin-right: 1rem;
-      }
-
-      #lessonTitle {
-        color: #2d3748;
-        margin-bottom: 1rem;
-        font-size: 2rem;
-        font-weight: 700;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-        background-clip: text;
-      }
-
-      #lessonDescription {
-        color: #4a5568;
-        font-size: 1.1rem;
-        margin-bottom: 2rem;
-        line-height: 1.7;
-      }
-
-      .examples {
-        background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
-        border-radius: 15px;
-        padding: 1.5rem;
-        margin-bottom: 2rem;
-        border-left: 4px solid #667eea;
-      }
-
-      .examples strong {
-        color: #667eea;
-        font-size: 1.1rem;
-        display: block;
-        margin-bottom: 1rem;
-      }
-
-      .examples ul {
-        margin-left: 1.5rem;
-      }
-
-      .examples li {
-        margin-bottom: 0.5rem;
-        color: #4a5568;
-      }
-
-      .problems {
-        background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
-        border-radius: 15px;
-        padding: 1.5rem;
-        margin-bottom: 2rem;
-        border-left: 4px solid #f39c12;
-      }
-
-      .problems strong {
-        color: #e67e22;
-        font-size: 1.1rem;
-        display: block;
-        margin-bottom: 1.5rem;
-      }
-
-      .problem-block {
-        background: white;
-        border-radius: 12px;
-        padding: 1.5rem;
-        margin-bottom: 1.5rem;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-        border: 1px solid rgba(0,0,0,0.05);
-      }
-
-      .problem-block:last-child {
-        margin-bottom: 0;
-      }
-
-      .answer-input {
-        width: 100%;
-        margin: 1rem 0;
-        padding: 0.8rem 1rem;
-        border: 2px solid #e2e8f0;
-        border-radius: 8px;
-        font-size: 1rem;
-        transition: all 0.3s ease;
-      }
-
-      .answer-input:focus {
-        outline: none;
-        border-color: #667eea;
-        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-      }
-
-      .check-btn {
-        background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
-        color: white;
-        border: none;
-        border-radius: 8px;
-        padding: 0.7rem 1.5rem;
-        font-size: 0.9rem;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        box-shadow: 0 2px 8px rgba(72, 187, 120, 0.3);
-        margin-right: 1rem;
-      }
-
-      .check-btn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(72, 187, 120, 0.4);
-      }
-
-      .feedback {
-        font-weight: 600;
-        margin-left: 0.5rem;
-        padding: 0.5rem 1rem;
-        border-radius: 6px;
-        display: inline-block;
-        margin-top: 0.5rem;
-      }
-
-      .nav-btns {
-        display: flex;
-        gap: 1rem;
-        justify-content: center;
-        margin-top: 2rem;
-      }
-
-      .nav-btn {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
-        border: none;
-        border-radius: 12px;
-        padding: 1rem 2rem;
-        font-size: 1rem;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
-        min-width: 140px;
-      }
-
-      .nav-btn:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
-      }
-
-      .nav-btn:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-        transform: none;
-      }
-
-      .debug-section {
-        position: fixed;
-        top: 10px;
-        right: 10px;
-        background: rgba(0,0,0,0.8);
-        color: white;
-        padding: 1rem;
-        border-radius: 8px;
-        font-size: 0.8rem;
-        max-width: 300px;
-      }
-
-      .invisible {
-        display: none;
-      }
-
-      /* Responsive Design */
-      @media (max-width: 768px) {
-        .main-header h1 {
-          font-size: 2rem;
-        }
-
-        .input-row {
-          flex-direction: column;
-          align-items: stretch;
-        }
-
-        .form-select {
-          width: 100%;
-        }
-
-        .container {
-          margin: 0 0.5rem 2rem;
-          padding: 1.5rem;
-        }
-
-        .nav-btns {
-          flex-direction: column;
-          align-items: center;
-        }
-
-        .nav-btn {
-          width: 200px;
-        }
-      }
-
-      /* Animation for content appearance */
-      .fade-in {
-        animation: fadeIn 0.5s ease-in;
-      }
-
-      @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(20px); }
-        to { opacity: 1; transform: translateY(0); }
-      }
-    </style>
+        <link rel="stylesheet" href="styling.css">
+        <style>
+            /* Minimal fallback styles in case external CSS isn't found */
+            body { font-family: 'Segoe UI', Arial, sans-serif; background: #5533bc; margin:0; }
+            .input-section { max-width:900px; margin:24px auto; padding:12px; }
+            .submit-btn { background:#3182ce;color:#fff;border:none;padding:10px 18px;border-radius:6px;cursor:pointer }
+        </style>
 </head>
 <body>
     <!-- Full Page Loader -->
@@ -465,6 +41,7 @@
                             <option value="Mediocre">Intermediate</option>
                             <option value="Rigorous">Advanced</option>
                         </select>
+                        <button id="save-lesson">Save Lesson</button>
                     </div>
                     <button id="submitText" class="submit-btn">
                         <span class="btn-text">Generate Lessons</span>
@@ -480,8 +57,6 @@
     <!-- Debug Section (hidden by default) -->
     <div class="debug-section invisible">
         <input type="checkbox" id="local-mode" checked> Local Mode<br>
-        <button id="testgemini">Tell Me a Joke</button><br>
-        <p id="testGeminiArea">Text: None</p>
         <p id="geminiResponseArea">Response: None</p>
         <input type="text" id="testTTI" placeholder="Test Text to Image">
         <button id="submitTTI">Submit TTI</button>
@@ -506,7 +81,7 @@
     <script>
         var lessons = [];
         var lessonIndex = 0;
-
+        var response = None;
         // Utility functions
         function showLoader() {
             document.getElementById('pageLoader').classList.add('active');
@@ -536,20 +111,14 @@
             text.classList.remove('hidden');
         }
 
+
         // Checkbox for local mode
         const checkbox = document.getElementById("local-mode");
+
         checkbox.addEventListener('change', async () => {
             const checked = checkbox.checked;
             const test = await window.electronAPI.changeState(checked);
             console.log(`Changed State: ${test}`);
-        });
-
-        // Test Gemini Integration
-        const testgemini = document.getElementById('testgemini');
-        testgemini.addEventListener('click', async () => {
-            await new Promise(r => setTimeout(r, 200));
-            var joke = await window.electronAPI.testGemini();
-            document.getElementById('testGeminiArea').innerHTML = `Text: ${joke}`;
         });
         
         // Main submit functionality
@@ -566,11 +135,11 @@
             showLoader();
 
             try {
-                await new Promise(r => setTimeout(r, 300)); // Small delay for better UX
+                await new Promise(r => setTimeout(r, 300));
 
                 const difficulty = document.getElementById('difficulty-div')?.value ?? 'Easy';
-                var response = await window.electronAPI.testGeminiResponse(inputValue, difficulty);
-
+                response = await window.electronAPI.testGeminiResponse(inputValue, difficulty);
+                
                 lessons = [];
                 for (let i = 0; i < response.length; i++) {
                     lessons.push({
@@ -578,22 +147,20 @@
                         description: response[i].description,
                         examples: response[i].examples,
                         problems: response[i].problems,
-                        solutions: response[i].solutions
+                        solutions: response[i].solutions,
+                        sources: response[i].sources
                     });
                 }
-                
+                console.log(lessons)
                 lessonIndex = 0;
                 showLesson(lessonIndex);
                 
-                // Show the lesson container with animation
                 const container = document.getElementById('lessonContainer');
                 container.style.display = 'block';
                 container.classList.add('fade-in');
                 
-                // Scroll to lessons
                 container.scrollIntoView({ behavior: 'smooth' });
 
-                console.log(lessons);
             } catch (error) {
                 console.error('Error generating lessons:', error);
                 alert('Sorry, there was an error generating your lessons. Please try again.');
@@ -612,7 +179,7 @@
 
         function showLesson(index) {
             if (!lessons[index]) return;
-
+            console.log(lessons[index].sources);
             const lesson = lessons[index];
             document.getElementById("lessonTitle").textContent = lesson.title || "Course Description";
             document.getElementById("lessonDescription").textContent = lesson.description || "";
@@ -733,6 +300,25 @@
                 document.getElementById('submitText').click();
             }
         });
+
+        const saveLessonBtn = document.getElementById("save-lesson");
+
+        saveLessonBtn.addEventListener("click", ()=>{
+          var JSONstuff = response;
+          var stringifiedJSON = JSON.stringify(JSONstuff, null, 2);
+          const filename = prompt("ENTER NAME OF FILE THIS LESSON WILL BE SAVED TO (no extension):");
+          if(!filename){
+            alert("You did not enter a valid filename, download will be canceled");
+          } else {
+            const blob = new Blob([stringifiedJSON], {type:"application/json"});
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = `${filename}.json`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+            alert("Lesson saved!");
+          }
+        })
     </script>
 </body>
 </html>
