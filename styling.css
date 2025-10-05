@@ -427,3 +427,63 @@
         from { opacity: 0; transform: translateY(20px); }
         to { opacity: 1; transform: translateY(0); }
       }
+
+.browse-lessons-section {
+    max-width: 900px;
+    margin: 24px auto;
+    padding: 12px;
+    background: #f9f9f9;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.lesson-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.lesson-card {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 16px;
+    width: calc(33.333% - 16px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+/*
+.lesson-card h3 {
+    font-size: 1.2em;
+    margin-bottom: 8px;
+}
+
+.lesson-card p {
+    font-size: 0.9em;
+    color: #555;
+    margin-bottom: 16px;
+}
+
+.lesson-card button {
+    background: #3182ce;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.lesson-card button:hover {
+    background: #2563eb;
+}
+
+                <div class="browse-lessons-section">
+                <h2>Browse Lessons</h>
+                <div id="lessonList" class="lesson-list">
+                <!-- Lessons will be dynamically added here -->
+                </div>
+*/

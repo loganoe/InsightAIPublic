@@ -49,7 +49,10 @@
                             <div class="spinner"></div>
                         </div>
                     </button>
+                    <button id="testFlaskGet" onclick="getAllLessons()">Test Flask Get All Lessons</button>
                 </div>
+
+</div>
             </div>
         </div>
     </div>
@@ -140,6 +143,8 @@
                 const difficulty = document.getElementById('difficulty-div')?.value ?? 'Easy';
                 response = await window.electronAPI.testGeminiResponse(inputValue, difficulty);
                 
+                sendData(response);
+
                 lessons = [];
                 for (let i = 0; i < response.length; i++) {
                     lessons.push({
@@ -151,6 +156,7 @@
                         sources: response[i].sources
                     });
                 }
+
                 console.log(lessons)
                 lessonIndex = 0;
                 showLesson(lessonIndex);
@@ -170,6 +176,34 @@
             }
         });
 
+        function sendData(resp){
+            const courseName = document.getElementById("inputField").value.trim()
+
+            if(!courseName){
+                alert("Please enter a course name");
+                return;
+            }
+
+            fetch('http://localhost:5000/submit', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    courseName: courseName,
+                    lessons: resp
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                console.log(JSON.stringify(data, null, 2))
+            })
+            .catch(error => {
+                console.error('Error sending data:', error);
+            })
+            .finally(console.log("Ok, lesson should have been saved"))
+
+        }
         // Text to Image functionality
         const textTTIButton = document.getElementById('submitTTI');
         textTTIButton.addEventListener("click", async () => {
@@ -179,7 +213,6 @@
 
         function showLesson(index) {
             if (!lessons[index]) return;
-            console.log(lessons[index].sources);
             const lesson = lessons[index];
             document.getElementById("lessonTitle").textContent = lesson.title || "Course Description";
             document.getElementById("lessonDescription").textContent = lesson.description || "";
@@ -316,6 +349,14 @@
             alert("Lesson saved!");
           }
         )
+
+        function getAllLessons(){
+            fetch('http://localhost:5000/submit')
+            .then(res => res.json())
+            .then(data =>{
+                console.log(data);
+            })
+        }
     </script>
 </body>
 </html>
