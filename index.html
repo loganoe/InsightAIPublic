@@ -49,7 +49,7 @@
                             <div class="spinner"></div>
                         </div>
                     </button>
-                    <button id="testFlaskGet" onclick="getAllLessons()">Test Flask Get All Lessons</button>
+                    <button id="testFlaskGet" onclick="getAllLessons()">Test Get All Lessons</button>
                 </div>
 
 </div>
@@ -350,12 +350,10 @@
           }
         )
 
-        function getAllLessons(){
-            fetch('http://localhost:5000/submit')
-            .then(res => res.json())
-            .then(data =>{
-                console.log(data);
-            })
+        async function getAllLessons(){
+                response = await window.electronAPI.getLessons();
+                alert(response); 
+                console.log(response);
         }
     </script>
 </body>
