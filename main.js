@@ -49,6 +49,7 @@ ipcMain.handle('testGeminiResponse', async (event, prompt, difficulty) => {
   return response;
 })
 
+
 async function testGemini(prompt="tell me a joke", difficulty){
   
   prompt = `${prompt}, THE DIFFICULTY OF THE COURSE IS ${difficulty}`;
@@ -117,7 +118,7 @@ ipcMain.handle('checkAnswer', async (event, question, userAnswer, correctAnswer)
   const result = await checkAnswer(question, userAnswer, correctAnswer);
   return result;
 })
-ipcMain.handle('checkAnswer', async () => {
+ipcMain.handle('getLessons', async () => {
   return myLessons; 
 })
 async function checkAnswer(question, userAnswer, correctAnswer){
