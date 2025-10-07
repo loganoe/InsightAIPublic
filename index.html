@@ -49,7 +49,7 @@
                             <div class="spinner"></div>
                         </div>
                     </button>
-                    <button id="testFlaskGet" onclick="getAllLessons()">Test Get All Lessons</button>
+                    <button id="testFlaskGet" onclick="getAllLessons()">Load a lesson</button>
                 </div>
 
 </div>
@@ -349,11 +349,95 @@
             alert("Lesson saved!");
           }
         )
+window.prompt = function(message, defaultValue = '') {
+  return new Promise((resolve) => {
+    // Dim background
+    const overlay = document.createElement('div');
+    overlay.style.cssText = `
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      display: flex; justify-content: center; align-items: center;
+      z-index: 9999;
+    `;
+
+    // Modal box
+    const box = document.createElement('div');
+    box.style.cssText = `
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.3);
+      max-width: 300px;
+      width: 100%;
+      font-family: sans-serif;
+    `;
+    box.innerHTML = `
+      <div style="margin-bottom:10px;">${message}</div>
+      <input type="text" id="promptInput" style="width:100%; padding:6px;" value="${defaultValue}">
+      <div style="text-align:right; margin-top:10px;">
+        <button id="promptCancel" style="margin-right:5px;">Cancel</button>
+        <button id="promptOk">OK</button>
+      </div>
+    `;
+
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+
+    const input = box.querySelector('#promptInput');
+    const cleanup = (result) => {
+      document.body.removeChild(overlay);
+      resolve(result);
+    };
+
+    box.querySelector('#promptOk').onclick = () => cleanup(input.value);
+    box.querySelector('#promptCancel').onclick = () => cleanup(null);
+
+    input.focus();
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') cleanup(input.value);
+      if (e.key === 'Escape') cleanup(null);
+    });
+  });
+};
 
         async function getAllLessons(){
                 response = await window.electronAPI.getLessons();
+                    const requestedLesson = await prompt("Which lesson number would you like to load (1 to " + response.length + ")?");
+                    console.log('User chose:', requestedLesson);
+
+
+                if(!requestedLesson || isNaN(requestedLesson) || requestedLesson < 1 || requestedLesson > response.length){
+                    alert("Invalid lesson number");
+                    return;
+                } else {
+                    var lessonContent = response[requestedLesson - 1];
+                                    lessons = [];
+                for (let i = 0; i < lessonContent.length; i++) {
+                    lessons.push({
+                        title: lessonContent[i].title,
+                        description: lessonContent[i].description,
+                        examples: lessonContent[i].examples,
+                        problems: lessonContent[i].problems,
+                        solutions: lessonContent[i].solutions,
+                        sources: lessonContent[i].sources
+                    });
+                }
+
+                console.log(lessons)
+                lessonIndex = 0;
+                showLesson(lessonIndex);
+                
+                const container = document.getElementById('lessonContainer');
+                container.style.display = 'block';
+                container.classList.add('fade-in');
+                
+                container.scrollIntoView({ behavior: 'smooth' });
+                }
+                /* 
+                DEBUG: 
                 alert(response); 
                 console.log(response);
+                */
         }
     </script>
 </body>
