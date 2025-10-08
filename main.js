@@ -13,7 +13,7 @@ The title should be a short title for the lesson and the description
 should be a detailed description of the lesson material, as well as the actual material. ONLY OUTPUT THE ABOVE SPECIFIED STUFF, NO BRACKETS SUCH AS [2, 1] or [4] or
 the word object at the end of the JSON. 
 The topic is: `;
-
+var myLessons = []; 
 function createWindow() {
   const path = require('path');
   const win = new BrowserWindow({
@@ -46,8 +46,10 @@ ipcMain.handle('testGemini', async () => {
 
 ipcMain.handle('testGeminiResponse', async (event, prompt, difficulty) => {
   response = await testGemini(prompt, difficulty);
+  myLessons.push(response); 
   return response;
 })
+
 
 async function testGemini(prompt="tell me a joke", difficulty){
   
@@ -117,7 +119,9 @@ ipcMain.handle('checkAnswer', async (event, question, userAnswer, correctAnswer)
   const result = await checkAnswer(question, userAnswer, correctAnswer);
   return result;
 })
-
+ipcMain.handle('getLessons', async () => {
+  return myLessons; 
+})
 async function checkAnswer(question, userAnswer, correctAnswer){
   const prompt = `Here is a question, an answer that the user gave, and the correct answer. Your job is to determine whether the user's answer is close enough to the correct answer or conveys the same idea. If it is sufficiently correct, reply exactly with the word: YES. Otherwise reply with concise, constructive feedback explaining what's wrong or missing.\n\nQuestion: ${question}\nUser's answer: ${userAnswer}\nCorrect answer: ${correctAnswer}`;
 
