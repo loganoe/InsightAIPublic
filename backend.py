@@ -14,8 +14,9 @@ def receive_JSON():
     
     if not JSON_data:
         return jsonify({"error":"No JSON received"}), 400
+    
     JSON_data_store.append(JSON_data)
-    print(JSON_data_store)
+    print(len(JSON_data_store))
     return jsonify({'status':'success', 'received':JSON_data}), 200
 
 @app.route('/data', methods=["GET"])

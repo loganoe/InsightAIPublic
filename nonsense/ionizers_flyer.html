@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Robotics Fundraiser Flyer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f9f9f9;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .flyer {
+            width: 8.5in;
+            height: 11in;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .content {
+            position: relative;
+            z-index: 1;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .header {
+            text-align: center;
+        }
+        
+        .header h1 {
+            color: #667eea;
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .header h2 {
+            color: #764ba2;
+            font-size: 24px;
+            font-weight: 400;
+        }
+        
+        .logos {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .logo-container img {
+            width: 150px;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .highlight {
+            background: #ffd700;
+            color: #333;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+        }
+        
+        .highlight h3 {
+            font-size: 28px;
+            color: #764ba2;
+            margin-bottom: 10px;
+        }
+        
+        .highlight p {
+            font-size: 18px;
+            font-weight: 500;
+        }
+        
+        .details {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .detail-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .detail-box h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+            padding-bottom: 5px;
+        }
+        
+        .detail-box p {
+            font-size: 16px;
+            line-height: 1.5;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+        
+        .footer p {
+            font-size: 16px;
+            color: #666;
+        }
+        
+        .footer .team-name {
+            font-size: 20px;
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        @media print {
+            body {
+                padding: 0;
+                background: white;
+            }
+            .flyer {
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="flyer">
+        <div class="content">
+            <div class="header">
+                <h1>🤖 Fundraiser Event 🍦</h1>
+                <h2>Support Robotics!</h2>
+            </div>
+            
+            <div class="logos">
+                <div class="logo-container">
+                    <img src="Ionizers Logo Blue ground square.png" alt="Ionizers Logo">
+                </div>
+                <div class="logo-container">
+                    <img src="R.png" alt="Robotics Logo">
+                </div>
+            </div>
+            
+            <div class="highlight">
+                <h3>Enjoy Delicious Ice Cream!</h3>
+                <p>A portion of proceeds supports The Ionizers Robotics Team</p>
+            </div>
+            
+            <div class="details">
+                <div class="detail-box">
+                    <h3>📅 When</h3>
+                    <p>Monday, October 13th!</p>
+                </div>
+                
+                <div class="detail-box">
+                    <h3>📍 Where</h3>
+                    <p>Handel's Homemade Ice Cream<br>13985 S Virginia St</p>
+                </div>
+                
+                <div class="detail-box" style="background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);">
+                    <h3>🎯 How It Works</h3>
+                    <p>Simply mention "The Ionizers" or show this flyer when ordering!</p>
+                </div>
+            </div>
+            
+            <div class="footer">
+                <p class="team-name">The Ionizers 10903</p>
+                <p>Mention this flyer or show it on your phone!</p>
+                <p>Thank you for supporting our robotics team!</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

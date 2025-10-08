@@ -49,7 +49,7 @@
                             <div class="spinner"></div>
                         </div>
                     </button>
-                    <button id="testFlaskGet" onclick="getAllLessons()">Test Flask Get All Lessons</button>
+                    <button id="testFirebase" onclick="testFirebase()">Test Firebase</button>
                 </div>
 
 </div>
@@ -143,7 +143,8 @@
                 const difficulty = document.getElementById('difficulty-div')?.value ?? 'Easy';
                 response = await window.electronAPI.testGeminiResponse(inputValue, difficulty);
                 
-                sendData(response);
+                //sendData(response);
+                await window.electronAPI.saveData(response, inputValue);
 
                 lessons = [];
                 for (let i = 0; i < response.length; i++) {
@@ -176,34 +177,35 @@
             }
         });
 
-        function sendData(resp){
-            const courseName = document.getElementById("inputField").value.trim()
+        // function sendData(resp){
+        //     const courseName = document.getElementById("inputField").value.trim()
 
-            if(!courseName){
-                alert("Please enter a course name");
-                return;
-            }
+        //     if(!courseName){
+        //         alert("Please enter a course name");
+        //         return;
+        //     }
 
-            fetch('http://localhost:5000/submit', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    courseName: courseName,
-                    lessons: resp
-                })
-            })
-            .then(res => res.json())
-            .then(data => {
-                console.log(JSON.stringify(data, null, 2))
-            })
-            .catch(error => {
-                console.error('Error sending data:', error);
-            })
-            .finally(console.log("Ok, lesson should have been saved"))
+        //     fetch('http://localhost:5000/submit', {
+        //         method: 'POST',
+        //         headers: {
+        //             'Content-Type': 'application/json'
+        //         },
+        //         body: JSON.stringify({
+        //             courseName: courseName,
+        //             lessons: resp
+        //         })
+        //     })
+        //     .then(res => res.json())
+        //     .then(data => {
+        //         console.log(JSON.stringify(data, null, 2))
+        //     })
+        //     .catch(error => {
+        //         console.error('Error sending data:', error);
+        //     })
+        //     .finally(console.log("Ok, lesson should have been saved"))
 
-        }
+        // }
+
         // Text to Image functionality
         const textTTIButton = document.getElementById('submitTTI');
         textTTIButton.addEventListener("click", async () => {
@@ -350,12 +352,29 @@
           }
         )
 
-        function getAllLessons(){
-            fetch('http://localhost:5000/submit')
-            .then(res => res.json())
-            .then(data =>{
-                console.log(data);
-            })
+        // function getAllLessons(){
+        //     fetch('http://localhost:5000/data')
+        //     .then(res => {
+        //         if (!res.ok) throw new Error('Network response was not ok: ' + res.status);
+        //         return res.json();
+        //     })
+        //     .then(data =>{
+        //         console.log('Received lessons from server:', data);
+        //         if (!data || data.length === 0) {
+        //             alert('No lessons found on the server.');
+        //         } else {
+        //             console.log(JSON.stringify(data, null, 2));
+        //         }
+        //     })
+        //     .catch(err => {
+        //         console.error('Error fetching lessons:', err);
+        //         alert('Error fetching lessons: ' + err.message);
+        //     });
+        // }
+
+        async function testFirebase(){
+            const savedLessons = await window.electronAPI.fetchData();
+            console.log(JSON.stringify(Object.values(savedLessons)[0]));
         }
     </script>
 </body>
