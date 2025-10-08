@@ -402,42 +402,114 @@ window.prompt = function(message, defaultValue = '') {
 
         async function getAllLessons(){
                 response = await window.electronAPI.getLessons();
-                    const requestedLesson = await prompt("Which lesson number would you like to load (1 to " + response.length + ")?");
-                    console.log('User chose:', requestedLesson);
 
-
-                if(!requestedLesson || isNaN(requestedLesson) || requestedLesson < 1 || requestedLesson > response.length){
-                    alert("Invalid lesson number");
+                if(!response || response.length === 0){
+                    // Show a non-blocking toast instead of alert so the UI remains interactive
+                    const toast = document.createElement('div');
+                    toast.textContent = 'No saved lessons found.';
+                    toast.style.cssText = `
+                        position: fixed;
+                        bottom: 20px;
+                        left: 50%;
+                        transform: translateX(-50%);
+                        background: rgba(0,0,0,0.85);
+                        color: #fff;
+                        padding: 10px 14px;
+                        border-radius: 6px;
+                        z-index: 10000;
+                        box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+                        font-family: sans-serif;
+                    `;
+                    document.body.appendChild(toast);
+                    // Auto-dismiss after a short delay
+                    setTimeout(() => { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 3200);
                     return;
-                } else {
-                    var lessonContent = response[requestedLesson - 1];
-                                    lessons = [];
-                for (let i = 0; i < lessonContent.length; i++) {
-                    lessons.push({
-                        title: lessonContent[i].title,
-                        description: lessonContent[i].description,
-                        examples: lessonContent[i].examples,
-                        problems: lessonContent[i].problems,
-                        solutions: lessonContent[i].solutions,
-                        sources: lessonContent[i].sources
-                    });
                 }
 
-                console.log(lessons)
-                lessonIndex = 0;
-                showLesson(lessonIndex);
-                
-                const container = document.getElementById('lessonContainer');
-                container.style.display = 'block';
-                container.classList.add('fade-in');
-                
-                container.scrollIntoView({ behavior: 'smooth' });
+                // Create an overlay modal with numbered buttons for each saved lesson
+                const overlay = document.createElement('div');
+                overlay.style.cssText = `
+                    position: fixed; inset: 0;
+                    background: rgba(0,0,0,0.45);
+                    display: flex; align-items: center; justify-content: center;
+                    z-index: 9999;
+                `;
+
+                const box = document.createElement('div');
+                box.style.cssText = `
+                    background: #fff; color: #111;
+                    padding: 18px; border-radius: 8px; max-width: 420px; width: 90%;
+                    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+                    font-family: sans-serif;
+                `;
+
+                const title = document.createElement('div');
+                title.style.cssText = 'font-weight:600; margin-bottom:12px;';
+                title.textContent = `Choose a saved lesson (1 to ${response.length})`;
+                box.appendChild(title);
+
+                const btnContainer = document.createElement('div');
+                btnContainer.style.cssText = 'display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;';
+
+                // Create a button for each saved lesson
+                for (let i = 0; i < response.length; i++) {
+                    const b = document.createElement('button');
+                    // Use the first lesson's title as the button label when available
+                    let label = `Lesson ${i + 1}`;
+                    try {
+                        const maybeCourse = response[i];
+                        if (Array.isArray(maybeCourse) && maybeCourse.length && maybeCourse[0].title) {
+                            label = String(maybeCourse[0].title);
+                        }
+                    } catch (e) {
+                        // ignore and keep fallback label
+                    }
+                    b.textContent = label;
+                    b.style.cssText = `padding:8px 12px; border-radius:6px; border:1px solid #ddd; background:#f7f7f7; cursor:pointer;`;
+                    b.dataset.index = i;
+                    b.onclick = () => {
+                        const idx = Number(b.dataset.index);
+                        const lessonContent = response[idx];
+                        // Build lessons array from saved content
+                        lessons = [];
+                        for (let j = 0; j < lessonContent.length; j++) {
+                            lessons.push({
+                                title: lessonContent[j].title,
+                                description: lessonContent[j].description,
+                                examples: lessonContent[j].examples,
+                                problems: lessonContent[j].problems,
+                                solutions: lessonContent[j].solutions,
+                                sources: lessonContent[j].sources
+                            });
+                        }
+
+                        console.log(lessons);
+                        lessonIndex = 0;
+                        showLesson(lessonIndex);
+
+                        const container = document.getElementById('lessonContainer');
+                        container.style.display = 'block';
+                        container.classList.add('fade-in');
+                        container.scrollIntoView({ behavior: 'smooth' });
+
+                        document.body.removeChild(overlay);
+                    };
+                    btnContainer.appendChild(b);
                 }
-                /* 
-                DEBUG: 
-                alert(response); 
-                console.log(response);
-                */
+
+                box.appendChild(btnContainer);
+
+                const cancelRow = document.createElement('div');
+                cancelRow.style.cssText = 'text-align:right;';
+                const cancelBtn = document.createElement('button');
+                cancelBtn.textContent = 'Cancel';
+                cancelBtn.style.cssText = 'padding:8px 12px; border-radius:6px; border:1px solid #ccc; background:#fff; cursor:pointer;';
+                cancelBtn.onclick = () => document.body.removeChild(overlay);
+                cancelRow.appendChild(cancelBtn);
+                box.appendChild(cancelRow);
+
+                overlay.appendChild(box);
+                document.body.appendChild(overlay);
         }
     </script>
 </body>
