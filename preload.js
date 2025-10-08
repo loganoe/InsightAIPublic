@@ -6,5 +6,6 @@ contextBridge.exposeInMainWorld('electronAPI', {
     testGeminiResponse: (prompt, difficulty) => ipcRenderer.invoke('testGeminiResponse', prompt, difficulty),
     testTextToImage: (text) => ipcRenderer.invoke("testTTI", text),
     checkAnswer: (question, userAnswer, correctAnswer) => ipcRenderer.invoke("checkAnswer", question, userAnswer, correctAnswer),
-    getLessons: () => ipcRenderer.invoke("getLessons")
+    saveData: (jsonData, courseTitle) => ipcRenderer.invoke("saveData", jsonData, courseTitle),
+    fetchData: () => ipcRenderer.invoke("fetchData")
 });

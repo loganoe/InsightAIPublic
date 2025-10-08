@@ -49,7 +49,7 @@
                             <div class="spinner"></div>
                         </div>
                     </button>
-                    <button id="testFlaskGet" onclick="getAllLessons()">Load a lesson</button>
+                    <button id="testFirebase" onclick="testFirebase()">Test Firebase</button>
                 </div>
 
 </div>
@@ -143,7 +143,8 @@
                 const difficulty = document.getElementById('difficulty-div')?.value ?? 'Easy';
                 response = await window.electronAPI.testGeminiResponse(inputValue, difficulty);
                 
-                sendData(response);
+                //sendData(response);
+                await window.electronAPI.saveData(response, inputValue);
 
                 lessons = [];
                 for (let i = 0; i < response.length; i++) {
@@ -176,34 +177,35 @@
             }
         });
 
-        function sendData(resp){
-            const courseName = document.getElementById("inputField").value.trim()
+        // function sendData(resp){
+        //     const courseName = document.getElementById("inputField").value.trim()
 
-            if(!courseName){
-                alert("Please enter a course name");
-                return;
-            }
+        //     if(!courseName){
+        //         alert("Please enter a course name");
+        //         return;
+        //     }
 
-            fetch('http://localhost:5000/submit', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    courseName: courseName,
-                    lessons: resp
-                })
-            })
-            .then(res => res.json())
-            .then(data => {
-                console.log(JSON.stringify(data, null, 2))
-            })
-            .catch(error => {
-                console.error('Error sending data:', error);
-            })
-            .finally(console.log("Ok, lesson should have been saved"))
+        //     fetch('http://localhost:5000/submit', {
+        //         method: 'POST',
+        //         headers: {
+        //             'Content-Type': 'application/json'
+        //         },
+        //         body: JSON.stringify({
+        //             courseName: courseName,
+        //             lessons: resp
+        //         })
+        //     })
+        //     .then(res => res.json())
+        //     .then(data => {
+        //         console.log(JSON.stringify(data, null, 2))
+        //     })
+        //     .catch(error => {
+        //         console.error('Error sending data:', error);
+        //     })
+        //     .finally(console.log("Ok, lesson should have been saved"))
 
-        }
+        // }
+
         // Text to Image functionality
         const textTTIButton = document.getElementById('submitTTI');
         textTTIButton.addEventListener("click", async () => {
@@ -426,90 +428,29 @@ window.prompt = function(message, defaultValue = '') {
                     return;
                 }
 
-                // Create an overlay modal with numbered buttons for each saved lesson
-                const overlay = document.createElement('div');
-                overlay.style.cssText = `
-                    position: fixed; inset: 0;
-                    background: rgba(0,0,0,0.45);
-                    display: flex; align-items: center; justify-content: center;
-                    z-index: 9999;
-                `;
+        // function getAllLessons(){
+        //     fetch('http://localhost:5000/data')
+        //     .then(res => {
+        //         if (!res.ok) throw new Error('Network response was not ok: ' + res.status);
+        //         return res.json();
+        //     })
+        //     .then(data =>{
+        //         console.log('Received lessons from server:', data);
+        //         if (!data || data.length === 0) {
+        //             alert('No lessons found on the server.');
+        //         } else {
+        //             console.log(JSON.stringify(data, null, 2));
+        //         }
+        //     })
+        //     .catch(err => {
+        //         console.error('Error fetching lessons:', err);
+        //         alert('Error fetching lessons: ' + err.message);
+        //     });
+        // }
 
-                const box = document.createElement('div');
-                box.style.cssText = `
-                    background: #fff; color: #111;
-                    padding: 18px; border-radius: 8px; max-width: 420px; width: 90%;
-                    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
-                    font-family: sans-serif;
-                `;
-
-                const title = document.createElement('div');
-                title.style.cssText = 'font-weight:600; margin-bottom:12px;';
-                title.textContent = `Choose a saved lesson (1 to ${response.length})`;
-                box.appendChild(title);
-
-                const btnContainer = document.createElement('div');
-                btnContainer.style.cssText = 'display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;';
-
-                // Create a button for each saved lesson
-                for (let i = 0; i < response.length; i++) {
-                    const b = document.createElement('button');
-                    // Use the first lesson's title as the button label when available
-                    let label = `Lesson ${i + 1}`;
-                    try {
-                        const maybeCourse = response[i];
-                        if (Array.isArray(maybeCourse) && maybeCourse.length && maybeCourse[0].title) {
-                            label = String(maybeCourse[0].title);
-                        }
-                    } catch (e) {
-                        // ignore and keep fallback label
-                    }
-                    b.textContent = label;
-                    b.style.cssText = `padding:8px 12px; border-radius:6px; border:1px solid #ddd; background:#f7f7f7; cursor:pointer;`;
-                    b.dataset.index = i;
-                    b.onclick = () => {
-                        const idx = Number(b.dataset.index);
-                        const lessonContent = response[idx];
-                        // Build lessons array from saved content
-                        lessons = [];
-                        for (let j = 0; j < lessonContent.length; j++) {
-                            lessons.push({
-                                title: lessonContent[j].title,
-                                description: lessonContent[j].description,
-                                examples: lessonContent[j].examples,
-                                problems: lessonContent[j].problems,
-                                solutions: lessonContent[j].solutions,
-                                sources: lessonContent[j].sources
-                            });
-                        }
-
-                        console.log(lessons);
-                        lessonIndex = 0;
-                        showLesson(lessonIndex);
-
-                        const container = document.getElementById('lessonContainer');
-                        container.style.display = 'block';
-                        container.classList.add('fade-in');
-                        container.scrollIntoView({ behavior: 'smooth' });
-
-                        document.body.removeChild(overlay);
-                    };
-                    btnContainer.appendChild(b);
-                }
-
-                box.appendChild(btnContainer);
-
-                const cancelRow = document.createElement('div');
-                cancelRow.style.cssText = 'text-align:right;';
-                const cancelBtn = document.createElement('button');
-                cancelBtn.textContent = 'Cancel';
-                cancelBtn.style.cssText = 'padding:8px 12px; border-radius:6px; border:1px solid #ccc; background:#fff; cursor:pointer;';
-                cancelBtn.onclick = () => document.body.removeChild(overlay);
-                cancelRow.appendChild(cancelBtn);
-                box.appendChild(cancelRow);
-
-                overlay.appendChild(box);
-                document.body.appendChild(overlay);
+        async function testFirebase(){
+            const savedLessons = await window.electronAPI.fetchData();
+            console.log(JSON.stringify(Object.values(savedLessons)[0]));
         }
     </script>
 </body>
