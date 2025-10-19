@@ -13,6 +13,19 @@
         </style>
 </head>
 <body>
+    <div id="loginOverlay" class="login-overlay">
+        <div class="login-card">
+            <h2>Sign in</h2>
+            <div class="muted">Please sign in to continue</div>
+            <input id="loginUser" placeholder="Username" type="text">
+            <input id="loginPass" type="password" placeholder="Password">
+            <div class="login-actions">
+                <button id="createAccountBtn" class="create">Create</button>
+                <button id="loginBtn" class="signin">Sign in</button>
+            </div>
+            <div id="loginMessage" class="login-message"></div>
+        </div>
+    </div>
     <!-- Full Page Loader -->
     <div class="page-loader" id="pageLoader">
         <div class="page-loader-spinner"></div>
@@ -82,6 +95,7 @@
 </center>
 
     <script>
+        var signedIn = false; 
         var lessons = [];
         var lessonIndex = 0;
         var response = null;
@@ -427,7 +441,7 @@ window.prompt = function(message, defaultValue = '') {
                     setTimeout(() => { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 3200);
                     return;
                 }
-
+            }
         // function getAllLessons(){
         //     fetch('http://localhost:5000/data')
         //     .then(res => {
@@ -452,6 +466,40 @@ window.prompt = function(message, defaultValue = '') {
             const savedLessons = await window.electronAPI.fetchData();
             console.log(JSON.stringify(Object.values(savedLessons)[0]));
         }
+
+        // Login UI logic
+        (function(){
+            const overlay = document.getElementById('loginOverlay');
+            const loginBtn = document.getElementById('loginBtn');
+            const createBtn = document.getElementById('createAccountBtn');
+            const userIn = document.getElementById('loginUser');
+            const passIn = document.getElementById('loginPass');
+            const msg = document.getElementById('loginMessage');
+
+            async function doVerify(){
+                msg.textContent = '';
+                const res = await window.electronAPI.verifyUser(userIn.value.trim(), passIn.value);
+                if (res && res.success){
+                    overlay.style.display = 'none';
+                } else {
+                    msg.textContent = res?.message || 'Login failed';
+                }
+            }
+
+            async function doCreate(){
+                msg.textContent = '';
+                const res = await window.electronAPI.createUser(userIn.value.trim(), passIn.value);
+                if (res && res.success){
+                    overlay.style.display = 'none';
+                } else {
+                    msg.textContent = res?.message || 'Create failed';
+                }
+            }
+
+            loginBtn.addEventListener('click', doVerify);
+            createBtn.addEventListener('click', doCreate);
+            passIn.addEventListener('keydown', (e)=>{ if (e.key==='Enter') doVerify(); });
+        })();
     </script>
 </body>
 </html>

@@ -39,6 +39,14 @@ ipcMain.handle('changeState', async (event, state) => {
   return state === true ? "yay" : "no";
 });
 
+ipcMain.handle('verifyUser', async (event, username, password) => {
+  return verifyUser(username, password);
+});
+
+ipcMain.handle('createUser', async (event, username, password) => {
+  return createUser(username, password);
+});
+
 ipcMain.handle('testGemini', async () => {
   joke = await testGemini();
   return joke;
@@ -262,4 +270,15 @@ async function fetchData(){
     data.push(doc.data());
   });
   return data;
+}
+
+function verifyUser(username, password){
+  if (!username || !password) return { success: false, message: 'Missing credentials' };
+  if (username === 'demo' && password === 'demo') return { success: true, message: 'Verified' };
+  return { success: false, message: 'Invalid username or password' };
+}
+
+function createUser(username, password){
+  if (!username || !password) return { success: false, message: 'Missing credentials' };
+  return { success: true, message: 'User created (dummy)' };
 }

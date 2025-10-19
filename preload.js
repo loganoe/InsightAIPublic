@@ -7,5 +7,7 @@ contextBridge.exposeInMainWorld('electronAPI', {
     testTextToImage: (text) => ipcRenderer.invoke("testTTI", text),
     checkAnswer: (question, userAnswer, correctAnswer) => ipcRenderer.invoke("checkAnswer", question, userAnswer, correctAnswer),
     saveData: (jsonData, courseTitle) => ipcRenderer.invoke("saveData", jsonData, courseTitle),
-    fetchData: () => ipcRenderer.invoke("fetchData")
+    fetchData: () => ipcRenderer.invoke("fetchData"),
+    verifyUser: (username, password) => ipcRenderer.invoke('verifyUser', username, password),
+    createUser: (username, password) => ipcRenderer.invoke('createUser', username, password)
 });
