@@ -283,6 +283,43 @@
         margin-bottom: 1.5rem;
       }
 
+      .sources {
+        background: linear-gradient(135deg, #e8f5e8 0%, #f0f8f0 100%);
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        border-left: 4px solid #27ae60;
+      }
+
+      .sources strong {
+        color: #27ae60;
+        font-size: 1.1rem;
+        display: block;
+        margin-bottom: 1rem;
+      }
+
+      .sources ul {
+        margin-left: 1.5rem;
+      }
+
+      .sources li {
+        margin-bottom: 0.5rem;
+        color: #4a5568;
+      }
+
+      .sources a {
+        color: #27ae60;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.2s ease;
+      }
+
+      .sources a:hover {
+        color: #1e8449;
+        text-decoration: underline;
+        transform: translateX(2px);
+      }
+
       .problem-block {
         background: white;
         border-radius: 12px;
@@ -482,6 +519,18 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.lesson-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    border-color: #667eea;
+}
+
+.lesson-card:active {
+    transform: translateY(-2px);
 }
 
 /*

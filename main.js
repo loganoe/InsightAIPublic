@@ -3,16 +3,39 @@ const { app, BrowserWindow, ipcMain, ipcRenderer} = require("electron");
 const { GoogleGenAI, Modality} = require('@google/genai');
 const fs = require('node:fs')
 
-var courseprompt = `Take this topic and make around 10 detailed mini lessons on the topic. 
-Output ONLY array (in JSON format) of objects with the keys title, description examples, 
-problems, solutions to the problems, and sources which is an array of real sources. These should be reliable
-sources the user can use for further information on the topic. 
-These can be Khan academy links that are REAL, or youtube videos on the topic, or any other helpful sources. 
- ***Solutions should always be a number if the topic relates to math***. 
-The title should be a short title for the lesson and the description 
-should be a detailed description of the lesson material, as well as the actual material. ONLY OUTPUT THE ABOVE SPECIFIED STUFF, NO BRACKETS SUCH AS [2, 1] or [4] or
-the word object at the end of the JSON. 
+var courseprompt = `Take this topic and create around 10 in-depth mini lessons on it. 
+Each mini lesson must be a complete, standalone module — assume the student knows nothing beforehand. 
+Each lesson must contain all explanations, definitions, formulas, proofs, and context necessary for understanding the topic of that specific mini lesson and for solving its problems, without relying on any other lesson. 
+Do NOT summarize; teach comprehensively. Focus on depth and clarity rather than brevity. 
+If a question requires a concept, that concept MUST be clearly explained in the same lesson.
+Again, do not just describe the lesson plan/lessons, actually create fully fleshed out lessons.
+
+
+### OUTPUT FORMAT RULES (MANDATORY)
+1. Output must be **pure JSON**, not markdown, text, or code blocks. Do not have markdown formatting inside of the lessons either, as the rendering engine for the lesson does not support markdown. 
+2. Output must be a **single JSON array**:  
+   [
+     {
+       "title": "string",
+       "description": "string",
+       "examples": ["string", "string"],
+       "problems": ["string", "string"],
+       "solutions": ["number" or "string depending on topic"],
+       "sources": ["string", "string"]
+     },
+     ...
+   ]
+3. Every string must use **double quotes**.
+4. Do NOT include any text before or after the JSON array.
+5. Do NOT include comments, markdown fences, labels, or explanation text.
+6. Do NOT include trailing commas or special tokens (like [1], [object], etc).
+7. The output must be valid JSON that can be parsed directly with JSON.parse().
+
+Each lesson object should fully teach its topic and include real, verifiable "sources" (such as Khan Academy or reputable educational YouTube videos).
+
 The topic is: `;
+
+
 var myLessons = []; 
 function createWindow() {
   const path = require('path');
@@ -67,7 +90,7 @@ async function testGemini(prompt="tell me a joke", difficulty){
 
   try {
     const gemini = new GoogleGenAI({
-      apiKey: 'AIzaSyBvoX_BBVn3BR1iLDLVxp4Sxzx_tFVMk7Q'
+      apiKey: 'YOUR_API_KEY'
     });
 
     const tools = [
@@ -88,7 +111,7 @@ async function testGemini(prompt="tell me a joke", difficulty){
       ]
     };
 
-    const model = 'gemini-2.0-flash';
+    const model = 'gemini-2.5-flash';
     const contents = [
       {
         role: 'user',
@@ -134,7 +157,7 @@ async function checkAnswer(question, userAnswer, correctAnswer){
   const prompt = `Here is a question, an answer that the user gave, and the correct answer. Your job is to determine whether the user's answer is close enough to the correct answer or conveys the same idea. If it is sufficiently correct, reply exactly with the word: YES. Otherwise reply with concise, constructive feedback explaining what's wrong or missing.\n\nQuestion: ${question}\nUser's answer: ${userAnswer}\nCorrect answer: ${correctAnswer}`;
 
   try {
-    const gemini = new GoogleGenAI({ apiKey: 'AIzaSyBvoX_BBVn3BR1iLDLVxp4Sxzx_tFVMk7Q' });
+    const gemini = new GoogleGenAI({ apiKey: 'YOUR_API_KEY' });
     const model = 'gemini-2.5-flash-lite';
     const contents = [
       {
@@ -169,31 +192,7 @@ ipcMain.handle('testTTI', (event, text) => {
   createImage(text);
 })
 
-async function createImage(text) {
-  const ai = new GoogleGenAI({ apiKey: "AIzaSyBvoX_BBVn3BR1iLDLVxp4Sxzx_tFVMk7Q" });
 
-  const response = await ai.models.generateContent({
-    model: "gemini-2.0-flash-preview-image-generation",
-    contents: text,
-    config: {
-      responseModalities: [Modality.TEXT, Modality.IMAGE],
-      imageQuality: "high",
-      resolution: "1024x1024",
-      steps: 50,
-      temperature: 2
-    },
-  });
-  for (const part of response.candidates[0].content.parts) {
-    if (part.text) {
-      console.log(part.text);
-    } else if (part.inlineData) {
-      const imageData = part.inlineData.data;
-      const buffer = Buffer.from(imageData, "base64");
-      fs.writeFileSync("Image1.png", buffer);
-      console.log("Image saved as gemini-native-image.png");
-    }
-  }
-}
 
 function stripJsonCodeBlock(str) {
   const match = str.match(/\{[\s\S]*\}/);
@@ -234,23 +233,15 @@ ipcMain.handle("fetchData", async (event) => {
 
 const { initializeApp } = require("firebase/app");
 const { getFirestore, collection, getDocs, addDoc } = require("firebase/firestore");
-// const { getAuth, signInAnonymously } = require('firebase/auth');
+const { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword } = require('firebase/auth');
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCVh-JmvGfeD9S5Cr6jdYzfxi2LGu0wee0",
-  authDomain: "insightai-jmblkv.firebaseapp.com",
-  projectId: "insightai-jmblkv",
-  storageBucket: "insightai-jmblkv.firebasestorage.app",
-  messagingSenderId: "700616807889",
-  appId: "1:700616807889:web:060e87ffd91d92e368fcf0",
-  measurementId: "G-90JK03503M"
+  //put your config here
 };
 
 const firebaseApp = initializeApp(firebaseConfig);
 const db = getFirestore(firebaseApp);
-
-// const auth = getAuth();
-// signInAnonymously(auth);
+const auth = getAuth(firebaseApp);
 
 async function saveData(jsonData, courseTitle){
   const jsonifiedData = {[courseTitle]:jsonData};
@@ -272,13 +263,100 @@ async function fetchData(){
   return data;
 }
 
-function verifyUser(username, password){
+async function verifyUser(username, password){
   if (!username || !password) return { success: false, message: 'Missing credentials' };
-  if (username === 'demo' && password === 'demo') return { success: true, message: 'Verified' };
-  return { success: false, message: 'Invalid username or password' };
+  
+  try {
+    const userCredential = await signInWithEmailAndPassword(auth, username, password);
+    const user = userCredential.user;
+    return { 
+      success: true, 
+      message: 'Login successful', 
+      user: {
+        uid: user.uid,
+        email: user.email
+      }
+    };
+  } catch (error) {
+    console.error('Login error:', error);
+    let errorMessage = 'Login failed';
+    
+    switch (error.code) {
+      case 'auth/configuration-not-found':
+        errorMessage = 'Authentication not configured. Please enable Email/Password authentication in Firebase Console';
+        break;
+      case 'auth/user-not-found':
+        errorMessage = 'No account found with this email';
+        break;
+      case 'auth/wrong-password':
+        errorMessage = 'Incorrect password';
+        break;
+      case 'auth/invalid-email':
+        errorMessage = 'Invalid email address';
+        break;
+      case 'auth/user-disabled':
+        errorMessage = 'This account has been disabled';
+        break;
+      case 'auth/too-many-requests':
+        errorMessage = 'Too many failed attempts. Please try again later';
+        break;
+      default:
+        errorMessage = error.message || 'Login failed';
+    }
+    
+    return { success: false, message: errorMessage };
+  }
 }
 
-function createUser(username, password){
+async function createUser(username, password){
   if (!username || !password) return { success: false, message: 'Missing credentials' };
-  return { success: true, message: 'User created (dummy)' };
+  
+  // Basic email validation
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(username)) {
+    return { success: false, message: 'Please enter a valid email address' };
+  }
+  
+  // Password strength validation
+  if (password.length < 6) {
+    return { success: false, message: 'Password must be at least 6 characters long' };
+  }
+  
+  try {
+    const userCredential = await createUserWithEmailAndPassword(auth, username, password);
+    const user = userCredential.user;
+    return { 
+      success: true, 
+      message: 'Account created successfully', 
+      user: {
+        uid: user.uid,
+        email: user.email
+      }
+    };
+  } catch (error) {
+    console.error('Registration error:', error);
+    let errorMessage = 'Registration failed';
+    
+    switch (error.code) {
+      case 'auth/configuration-not-found':
+        errorMessage = 'Authentication not configured. Please enable Email/Password authentication in Firebase Console';
+        break;
+      case 'auth/email-already-in-use':
+        errorMessage = 'An account with this email already exists';
+        break;
+      case 'auth/invalid-email':
+        errorMessage = 'Invalid email address';
+        break;
+      case 'auth/weak-password':
+        errorMessage = 'Password is too weak. Please choose a stronger password';
+        break;
+      case 'auth/operation-not-allowed':
+        errorMessage = 'Email/password accounts are not enabled';
+        break;
+      default:
+        errorMessage = error.message || 'Registration failed';
+    }
+    
+    return { success: false, message: errorMessage };
+  }
 }

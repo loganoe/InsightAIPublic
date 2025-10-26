@@ -63,13 +63,13 @@
                             </select>
                             <button id="save-lesson">Save Lesson</button>
                         </div>
-                        <button id="submitText" class="submit-btn">
+                        <button id="submitText" class="invisible">
                             <span class="btn-text">Generate Lessons</span>
                             <div class="loader">
                                 <div class="spinner"></div>
                             </div>
                         </button>
-                        <button id="testFirebase">Test Firebase</button>
+                        <button id="testFirebase" class="invisible">Test Firebase</button>
                     </div>
                 </div>
             </div>
@@ -105,6 +105,7 @@
         <p id="lessonDescription"></p>
         <div id="lessonExamples"></div>
         <div id="lessonProblems"></div>
+        <div id="lessonSources"></div>
         
         <div class="nav-btns">
             <button id="lastLessonBtn" class="nav-btn">← Previous Lesson</button>
@@ -325,6 +326,36 @@
                 problemsDiv.className = "";
             }
 
+            // Update sources
+            const sourcesDiv = document.getElementById("lessonSources");
+            if (!sourcesDiv) {
+                // Create sources div if it doesn't exist
+                const container = document.getElementById("lessonContainer");
+                const sourcesElement = document.createElement("div");
+                sourcesElement.id = "lessonSources";
+                sourcesElement.className = "sources";
+                container.appendChild(sourcesElement);
+            }
+            
+            const sourcesElement = document.getElementById("lessonSources");
+            sourcesElement.innerHTML = "";
+            if (lesson.sources && lesson.sources.length) {
+                sourcesElement.className = "sources";
+                sourcesElement.innerHTML = `<strong>📚 Additional Resources:</strong><ul>` + 
+                    lesson.sources.map(source => {
+                        // Check if source is a URL or just text
+                        const isUrl = source.startsWith('http://') || source.startsWith('https://') || source.startsWith('www.');
+                        if (isUrl) {
+                            const url = source.startsWith('www.') ? 'https://' + source : source;
+                            return `<li><a href="${url}" target="_blank" rel="noopener noreferrer">${source}</a></li>`;
+                        } else {
+                            return `<li>${source}</li>`;
+                        }
+                    }).join("") + `</ul>`;
+            } else {
+                sourcesElement.className = "";
+            }
+
             // Update navigation buttons
             updateNavigationButtons();
         }
@@ -495,6 +526,52 @@ window.prompt = function(message, defaultValue = '') {
             }
         }
 
+        function loadSavedLesson(lessonData, lessonTitle) {
+            // Convert saved lesson data to the format expected by showLesson()
+            lessons = [];
+            
+            if (Array.isArray(lessonData)) {
+                // If it's already an array of lessons
+                lessons = lessonData.map(lesson => ({
+                    title: lesson.title || 'Untitled Lesson',
+                    description: lesson.description || '',
+                    examples: lesson.examples || [],
+                    problems: lesson.problems || [],
+                    solutions: lesson.solutions || [],
+                    sources: lesson.sources || []
+                }));
+            } else if (lessonData && typeof lessonData === 'object') {
+                // If it's a single lesson object, wrap it in an array
+                lessons = [{
+                    title: lessonData.title || lessonTitle || 'Untitled Lesson',
+                    description: lessonData.description || '',
+                    examples: lessonData.examples || [],
+                    problems: lessonData.problems || [],
+                    solutions: lessonData.solutions || [],
+                    sources: lessonData.sources || []
+                }];
+            } else {
+                console.error('Invalid lesson data format:', lessonData);
+                alert('Error loading lesson: Invalid data format');
+                return;
+            }
+
+            // Set up lesson display
+            lessonIndex = 0;
+            showLesson(lessonIndex);
+            
+            // Show the lesson container
+            const container = document.getElementById('lessonContainer');
+            container.style.display = 'block';
+            container.classList.add('fade-in');
+            
+            // Scroll to the lesson
+            container.scrollIntoView({ behavior: 'smooth' });
+            
+            // Switch to generate tab to show the lesson
+            document.getElementById('tabGenerate').click();
+        }
+
         function renderLessonList(lessonsArray){
             const list = document.getElementById('lessonList');
             list.innerHTML = '';
@@ -525,7 +602,7 @@ window.prompt = function(message, defaultValue = '') {
                 </div>`;
 
                 card.addEventListener('click', () => {
-                    console.log('Clicked lesson:', content);
+                    loadSavedLesson(content, title);
                 });
 
                 list.appendChild(card);
