@@ -135,7 +135,7 @@ async function checkAnswer(question, userAnswer, correctAnswer){
 
   try {
     const gemini = new GoogleGenAI({ apiKey: 'AIzaSyBvoX_BBVn3BR1iLDLVxp4Sxzx_tFVMk7Q' });
-    const model = 'gemini-2.0-flash';
+    const model = 'gemini-2.5-flash-lite';
     const contents = [
       {
         role: 'user',

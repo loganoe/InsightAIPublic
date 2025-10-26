@@ -38,34 +38,53 @@
         <p>Personalized lessons tailored to your learning style</p>
     </div>
 
-    <!-- Input Section -->
+    <!-- Tabs -->
     <div class="input-section">
-        <div class="input-card">
-            <div class="input-group">
-                <div class="input-row">
-                    <div class="form-group">
-                        <label class="form-label" for="inputField">What would you like to learn?</label>
-                        <input type="text" id="inputField" class="form-input" placeholder="e.g., Python programming, calculus, Spanish grammar...">
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" for="difficulty-div">Difficulty Level</label>
-                        <select name="difficulty-div" id="difficulty-div" class="form-select">
-                            <option value="Easy" selected>Easy</option>
-                            <option value="Mediocre">Intermediate</option>
-                            <option value="Rigorous">Advanced</option>
-                        </select>
-                        <button id="save-lesson">Save Lesson</button>
-                    </div>
-                    <button id="submitText" class="submit-btn">
-                        <span class="btn-text">Generate Lessons</span>
-                        <div class="loader">
-                            <div class="spinner"></div>
-                        </div>
-                    </button>
-                    <button id="testFirebase" onclick="testFirebase()">Test Firebase</button>
-                </div>
+        <div style="max-width:900px;margin:0 auto;display:flex;gap:12px;justify-content:center;">
+            <button id="tabGenerate" class="nav-btn" style="min-width:120px;">Generate</button>
+            <button id="tabBrowse" class="nav-btn" style="min-width:120px;">Browse</button>
+        </div>
 
-</div>
+        <!-- Generate Tab (original UI wrapped) -->
+        <div id="generateTab" style="margin-top:12px;">
+            <div class="input-card">
+                <div class="input-group">
+                    <div class="input-row">
+                        <div class="form-group">
+                            <label class="form-label" for="inputField">What would you like to learn?</label>
+                            <input type="text" id="inputField" class="form-input" placeholder="e.g., Python programming, calculus, Spanish grammar...">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="difficulty-div">Difficulty Level</label>
+                            <select name="difficulty-div" id="difficulty-div" class="form-select">
+                                <option value="Easy" selected>Easy</option>
+                                <option value="Mediocre">Intermediate</option>
+                                <option value="Rigorous">Advanced</option>
+                            </select>
+                            <button id="save-lesson">Save Lesson</button>
+                        </div>
+                        <button id="submitText" class="submit-btn">
+                            <span class="btn-text">Generate Lessons</span>
+                            <div class="loader">
+                                <div class="spinner"></div>
+                            </div>
+                        </button>
+                        <button id="testFirebase">Test Firebase</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Browse Tab -->
+        <div id="browseTab" style="display:none; margin-top:12px;">
+            <div class="input-card">
+                <h3 style="margin-bottom:8px;">Browse Saved Lessons</h3>
+                <div id="lessonList" class="lesson-list">
+                    <!-- Lessons will be rendered here -->
+                </div>
+                <div style="margin-top:12px; text-align:center;">
+                    <button id="refreshLessons" class="nav-btn">Refresh</button>
+                </div>
             </div>
         </div>
     </div>
@@ -463,9 +482,72 @@ window.prompt = function(message, defaultValue = '') {
         // }
 
         async function testFirebase(){
-            const savedLessons = await window.electronAPI.fetchData();
-            console.log(JSON.stringify(Object.values(savedLessons)[0]));
+            // Fetch lessons from main via preload's electronAPI
+            try {
+                const savedLessons = await window.electronAPI.fetchData();
+                const arrayLessons = Array.isArray(savedLessons) ? savedLessons : [];
+                console.log('Fetched lessons:', arrayLessons);
+                renderLessonList(arrayLessons);
+                return arrayLessons;
+            } catch (err) {
+                console.error('Error fetching lessons:', err);
+                return [];
+            }
         }
+
+        function renderLessonList(lessonsArray){
+            const list = document.getElementById('lessonList');
+            list.innerHTML = '';
+
+            if (!lessonsArray || lessonsArray.length === 0){
+                list.innerHTML = '<div style="color:#555">No lessons saved yet.</div>';
+                return;
+            }
+
+            lessonsArray.forEach((lessonObj, idx) => {
+
+                let title = `Lesson ${idx+1}`;
+                let content = lessonObj;
+
+                // If the doc has a single top-level key, use it as title
+                const keys = Object.keys(lessonObj || {});
+                if (keys.length === 1) {
+                    title = keys[0];
+                    content = lessonObj[title];
+                }
+
+                const card = document.createElement('div');
+                card.className = 'lesson-card';
+                card.style.cursor = 'pointer';
+                card.innerHTML = `<div>
+                    <h3 style="margin-bottom:6px;">${title}</h3>
+                    <p style="font-size:0.9rem;color:#666;height:38px;overflow:hidden;">${Array.isArray(content) ? (content[0]?.title || '') : ''}</p>
+                </div>`;
+
+                card.addEventListener('click', () => {
+                    console.log('Clicked lesson:', content);
+                });
+
+                list.appendChild(card);
+            });
+        }
+
+        // Tabs behavior
+        (function(){
+            const tabGenerate = document.getElementById('tabGenerate');
+            const tabBrowse = document.getElementById('tabBrowse');
+            const gen = document.getElementById('generateTab');
+            const browse = document.getElementById('browseTab');
+
+            function showGenerate(){ gen.style.display = ''; browse.style.display = 'none'; }
+            function showBrowse(){ gen.style.display = 'none'; browse.style.display = ''; }
+
+            tabGenerate.addEventListener('click', showGenerate);
+            tabBrowse.addEventListener('click', async () => { showBrowse(); await testFirebase(); });
+
+            // Refresh button in browse tab
+            document.getElementById('refreshLessons').addEventListener('click', testFirebase);
+        })();
 
         // Login UI logic
         (function(){
